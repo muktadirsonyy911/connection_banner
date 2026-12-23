@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.maven.publish) apply false
 }
 
-/** Set by the release workflow; without it the build works unsigned. */
+/** Set in ~/.gradle/gradle.properties (see RELEASING.md); without it the build works unsigned. */
 val signed = providers.gradleProperty("signingInMemoryKey").isPresent
 
 subprojects {

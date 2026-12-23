@@ -15,8 +15,6 @@ Android (Kotlin ও Java), iOS, Flutter ও React Native-এর জন্য। 
 যায়। অ্যাপ background-এ থাকলে কিছু যায় না। সার্ভার সাড়া না দিলে Google-এর connectivity check দেখে বোঝা
 হয় সার্ভার ডাউন, নাকি ইন্টারনেটই নেই। ফোনের network event আর আপনার API কলের ফল থেকেও সাথে সাথে বোঝা যায়।
 
-> 0.1.0 এখনো প্রকাশ হয়নি। প্রকাশের আগ পর্যন্ত local path থেকে ব্যবহার করুন।
-
 ## Android
 
 ```kotlin
@@ -57,6 +55,8 @@ ConnectionCenter.shared.showOverlay()
 
 ## Flutter
 
+`flutter pub add connection_banner`, আর Dio ব্যবহার করলে `connection_banner_dio`।
+
 ```dart
 MaterialApp(
   builder: ConnectionBanner.init(serverUrl: 'https://api.example.com'),
@@ -70,7 +70,7 @@ Web-এ browser উত্তরের status লুকিয়ে রাখে,
 
 ## React Native
 
-React Native 0.80 বা তার পরের version, New Architecture সহ।
+`npm install react-native-connection-banner`। React Native 0.80 বা তার পরের version, New Architecture সহ।
 
 ```tsx
 <ConnectionBannerProvider serverUrl="https://api.example.com">

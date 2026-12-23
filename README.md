@@ -16,8 +16,6 @@ problem, never in the background. If your server doesn't answer, it asks Google'
 check, to tell "server down" from "no internet". The phone's own network events and your API calls
 make it react at once.
 
-> Version 0.1.0 is not published yet. Until it is, use the packages from a local path.
-
 ## Android
 
 ```kotlin
@@ -53,7 +51,7 @@ To draw the banner with Compose, start with `ConnectionBanner.startMonitor(...)`
 
 ## iOS
 
-Swift Package Manager: add this repository. CocoaPods: `pod 'ConnectionBanner'`. iOS 15 and later.
+Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banner`. CocoaPods: `pod 'ConnectionBanner'`. iOS 15 and later.
 
 ```swift
 ContentView()
@@ -74,6 +72,8 @@ API calls: `try await URLSession.shared.watchedData(for: request)`, or
 `ConnectionCenter.shared.report(error)` in your own client.
 
 ## Flutter
+
+`flutter pub add connection_banner`, and `connection_banner_dio` if you use Dio.
 
 ```dart
 MaterialApp(
@@ -96,7 +96,7 @@ the answer's status, so a Wi-Fi sign-in page shows as "no internet". On desktop 
 
 ## React Native
 
-React Native 0.80 or later, with the New Architecture.
+`npm install react-native-connection-banner`. React Native 0.80 or later, with the New Architecture.
 
 ```tsx
 <ConnectionBannerProvider serverUrl="https://api.example.com">
