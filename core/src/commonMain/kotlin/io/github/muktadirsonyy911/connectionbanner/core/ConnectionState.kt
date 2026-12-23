@@ -1,0 +1,54 @@
+package io.github.muktadirsonyy911.connectionbanner.core
+
+/** What the app can reach right now. [wireName] is the name used by every platform's bridge. */
+public enum class ConnectionStatus(public val wireName: String) {
+    /** The server answers quickly. */
+    CONNECTED("connected"),
+
+    /** The server answers, but slowly. */
+    SLOW("slow"),
+
+    /** The internet works, but the app's server doesn't answer. */
+    SERVER_UNREACHABLE("server_unreachable"),
+
+    /** Joined to a Wi-Fi network that needs a sign-in page first. */
+    CAPTIVE_PORTAL("captive_portal"),
+
+    /** No internet at all: no network, or one that goes nowhere. */
+    DISCONNECTED("disconnected"),
+    ;
+
+    /** Whether API calls can get through. */
+    public val isOnline: Boolean get() = this == CONNECTED || this == SLOW
+}
+
+/** What the banner says. */
+public enum class BannerType(public val wireName: String, public val canRetry: Boolean) {
+    OFFLINE("offline", true),
+    SERVER_UNREACHABLE("server_unreachable", true),
+    CAPTIVE_PORTAL("captive_portal", true),
+    SLOW("slow", false),
+
+    /** Shown briefly after an outage the user could have noticed. */
+    BACK_ONLINE("back_online", false),
+}
+
+public data class ConnectionState(
+    public val status: ConnectionStatus,
+    /** The banner to show now, or null for none. */
+    public val banner: BannerType?,
+    /** Goes up by one each time the app gets back online: retry failed screens when it changes. */
+    public val reconnectCount: Int,
+) {
+    /** For the Flutter and React Native bridges. No "banner" key means no banner. */
+    public fun toMap(): Map<String, Any> = buildMap {
+        put("status", status.wireName)
+        banner?.let { put("banner", it.wireName) }
+        put("reconnectCount", reconnectCount)
+    }
+}
+
+public fun interface ConnectionListener {
+    /** Called on the main thread. */
+    public fun onStateChanged(state: ConnectionState)
+}

@@ -1,0 +1,156 @@
+import 'package:flutter/foundation.dart';
+
+/// What the app can reach right now.
+enum ConnectionStatus {
+  /// The server answers quickly.
+  connected('connected'),
+
+  /// The server answers, but slowly.
+  slow('slow'),
+
+  /// The internet works, but the app's server doesn't answer.
+  serverUnreachable('server_unreachable'),
+
+  /// Joined to a Wi-Fi network that needs a sign-in page first.
+  captivePortal('captive_portal'),
+
+  /// No internet at all: no network, or one that goes nowhere.
+  disconnected('disconnected');
+
+  const ConnectionStatus(this.wireName);
+
+  /// The name every platform's code uses for it.
+  final String wireName;
+
+  /// Whether API calls can get through.
+  bool get isOnline => this == connected || this == slow;
+}
+
+/// What the banner says.
+enum BannerKind {
+  offline('offline', canRetry: true),
+  serverUnreachable('server_unreachable', canRetry: true),
+  captivePortal('captive_portal', canRetry: true),
+  slow('slow', canRetry: false),
+
+  /// Shown briefly after an outage the user could have noticed.
+  backOnline('back_online', canRetry: false);
+
+  const BannerKind(this.wireName, {required this.canRetry});
+
+  /// The name every platform's code uses for it.
+  final String wireName;
+
+  /// Whether a check by hand makes sense.
+  final bool canRetry;
+}
+
+/// The connection right now. (Not `ConnectionState`: Flutter has one already.)
+@immutable
+class ConnectionInfo {
+  const ConnectionInfo({
+    this.status = ConnectionStatus.connected,
+    this.banner,
+    this.reconnectCount = 0,
+  });
+
+  /// From the native side's map.
+  factory ConnectionInfo.fromMap(Map<Object?, Object?> map) => ConnectionInfo(
+    status: ConnectionStatus.values.firstWhere(
+      (s) => s.wireName == map['status'],
+      orElse: () => ConnectionStatus.connected,
+    ),
+    banner: BannerKind.values
+        .where((b) => b.wireName == map['banner'])
+        .firstOrNull,
+    reconnectCount: (map['reconnectCount'] as num?)?.toInt() ?? 0,
+  );
+
+  final ConnectionStatus status;
+
+  /// The banner to show now, or null for none.
+  final BannerKind? banner;
+
+  /// Goes up by one each time the app gets back online.
+  final int reconnectCount;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ConnectionInfo &&
+      other.status == status &&
+      other.banner == banner &&
+      other.reconnectCount == reconnectCount;
+
+  @override
+  int get hashCode => Object.hash(status, banner, reconnectCount);
+
+  @override
+  String toString() =>
+      'ConnectionInfo(${status.name}, banner: ${banner?.name}, '
+      'reconnects: $reconnectCount)';
+}
+
+/// What to check and how often. The defaults suit most apps; only [serverUrl]
+/// needs setting. Without it only the internet is checked, so
+/// [ConnectionStatus.serverUnreachable] is never reported.
+@immutable
+class ConnectionConfig {
+  const ConnectionConfig({
+    this.serverUrl,
+    this.internetCheckUrl = 'https://www.gstatic.com/generate_204',
+    this.probeTimeout = const Duration(seconds: 6),
+    this.connectedInterval = const Duration(seconds: 45),
+    this.slowInterval = const Duration(seconds: 20),
+    this.problemInterval = const Duration(seconds: 5),
+    this.slowAfter = const Duration(milliseconds: 2500),
+    this.recoverWithin = const Duration(milliseconds: 1200),
+    this.apiSlowAfter = const Duration(seconds: 6),
+    this.showSlowBanner = true,
+    this.backOnlineDuration = const Duration(milliseconds: 2500),
+    this.minOutageForBackOnline = const Duration(seconds: 2),
+  });
+
+  final String? serverUrl;
+
+  /// Must answer 204 when the internet works.
+  final String internetCheckUrl;
+
+  /// How long one step of a check (connect, or read) may take.
+  final Duration probeTimeout;
+
+  /// Time between checks while connected, slow, or in trouble.
+  final Duration connectedInterval;
+  final Duration slowInterval;
+  final Duration problemInterval;
+
+  /// A check slower than [slowAfter] means "slow"; one within
+  /// [recoverWithin] ends it.
+  final Duration slowAfter;
+  final Duration recoverWithin;
+
+  /// "Slow" too when the median of the last API answers is above this.
+  final Duration apiSlowAfter;
+
+  /// Whether a slow connection shows a banner.
+  final bool showSlowBanner;
+
+  /// How long "Back online" stays, and how long an outage must last for it.
+  final Duration backOnlineDuration;
+  final Duration minOutageForBackOnline;
+
+  /// For the native side.
+  Map<String, Object?> toMap() => {
+    'serverUrl': serverUrl,
+    'internetCheckUrl': internetCheckUrl,
+    'probeTimeoutMs': probeTimeout.inMilliseconds,
+    'connectedIntervalMs': connectedInterval.inMilliseconds,
+    'slowIntervalMs': slowInterval.inMilliseconds,
+    'problemIntervalMs': problemInterval.inMilliseconds,
+    'slowAfterMs': slowAfter.inMilliseconds,
+    'recoverWithinMs': recoverWithin.inMilliseconds,
+    'apiSlowAfterMs': apiSlowAfter.inMilliseconds,
+    'showSlowBanner': showSlowBanner,
+    'backOnlineDurationMs': backOnlineDuration.inMilliseconds,
+    'minOutageForBackOnlineMs': minOutageForBackOnline.inMilliseconds,
+  };
+}

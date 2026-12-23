@@ -1,0 +1,222 @@
+package io.github.muktadirsonyy911.connectionbanner.compose
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.muktadirsonyy911.connectionbanner.ConnectionBanner
+import io.github.muktadirsonyy911.connectionbanner.closeIconRes
+import io.github.muktadirsonyy911.connectionbanner.core.BannerColors
+import io.github.muktadirsonyy911.connectionbanner.core.BannerTexts
+import io.github.muktadirsonyy911.connectionbanner.core.BannerType
+import io.github.muktadirsonyy911.connectionbanner.core.ConnectionListener
+import io.github.muktadirsonyy911.connectionbanner.core.ConnectionMonitor
+import io.github.muktadirsonyy911.connectionbanner.core.ConnectionState
+import io.github.muktadirsonyy911.connectionbanner.iconRes
+
+/** The connection, as Compose state. */
+@Composable
+public fun rememberConnectionState(
+    monitor: ConnectionMonitor = ConnectionBanner.monitor,
+): State<ConnectionState> {
+    val state = remember(monitor) { mutableStateOf(monitor.state) }
+    DisposableEffect(monitor) {
+        val listener = ConnectionListener { state.value = it }
+        monitor.addListener(listener)
+        onDispose { monitor.removeListener(listener) }
+    }
+    return state
+}
+
+/** Runs [action] each time the app gets back online, to load again what failed. */
+@Composable
+public fun OnReconnect(
+    monitor: ConnectionMonitor = ConnectionBanner.monitor,
+    action: () -> Unit,
+) {
+    val state by rememberConnectionState(monitor)
+    val latest by rememberUpdatedState(action)
+    var seen by remember(monitor) { mutableIntStateOf(monitor.state.reconnectCount) }
+    LaunchedEffect(state.reconnectCount) {
+        if (state.reconnectCount != seen) {
+            seen = state.reconnectCount
+            latest()
+        }
+    }
+}
+
+/**
+ * Shows the banner over the top of [content]. For apps that start the monitor with
+ * [ConnectionBanner.startMonitor]; with [ConnectionBanner.install] every activity has a banner
+ * already, Compose ones too.
+ */
+@Composable
+public fun ConnectionBannerHost(
+    modifier: Modifier = Modifier,
+    monitor: ConnectionMonitor = ConnectionBanner.monitor,
+    texts: BannerTexts? = null,
+    colors: BannerColors = remember { BannerColors() },
+    fontFamily: FontFamily? = null,
+    dismissible: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val state by rememberConnectionState(monitor)
+    val language = LocalConfiguration.current.locales[0].language
+    val words = texts ?: remember(language) { BannerTexts.forLanguage(language) }
+    Box(modifier) {
+        content()
+        AnimatedContent(
+            targetState = state.banner,
+            modifier = Modifier.align(Alignment.TopCenter),
+            transitionSpec = {
+                slideInVertically(tween(300)) { -it } togetherWith
+                    slideOutVertically(tween(300)) { -it }
+            },
+            label = "connection banner",
+        ) { type ->
+            if (type != null) {
+                Banner(
+                    type = type,
+                    texts = words,
+                    color = Color(colors.of(type)),
+                    fontFamily = fontFamily,
+                    onRetry = if (type.canRetry) monitor::checkNow else null,
+                    onDismiss = if (dismissible && type != BannerType.BACK_ONLINE) {
+                        monitor::dismissBanner
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Banner(
+    type: BannerType,
+    texts: BannerTexts,
+    color: Color,
+    fontFamily: FontFamily?,
+    onRetry: (() -> Unit)?,
+    onDismiss: (() -> Unit)?,
+) {
+    val titleStyle = TextStyle(
+        color = Color.White,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontFamily = fontFamily,
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(color)
+            // Taps must not reach the screen underneath.
+            .clickable(remember { MutableInteractionSource() }, indication = null) {}
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            )
+            .padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painterResource(type.iconRes),
+            contentDescription = null,
+            modifier = Modifier
+                .background(Color.White.copy(alpha = 0.2f), CircleShape)
+                .padding(7.dp)
+                .size(18.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            BasicText(
+                texts.title(type),
+                style = titleStyle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            BasicText(
+                texts.message(type),
+                style = TextStyle(
+                    color = Color.White.copy(alpha = 0.9f),
+                    fontSize = 12.sp,
+                    fontFamily = fontFamily,
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (onRetry != null) {
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onRetry)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { BasicText(texts.retry, style = titleStyle) }
+        }
+        if (onDismiss != null) {
+            Image(
+                painterResource(closeIconRes),
+                contentDescription = null,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .semantics { contentDescription = texts.dismiss }
+                    .padding(15.dp)
+                    .size(18.dp),
+            )
+        }
+    }
+}

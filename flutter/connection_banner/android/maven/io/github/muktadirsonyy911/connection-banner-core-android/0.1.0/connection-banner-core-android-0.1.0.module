@@ -1,0 +1,102 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../connection-banner-core/0.1.0/connection-banner-core-0.1.0.module",
+    "group": "io.github.muktadirsonyy911",
+    "module": "connection-banner-core",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core.aar",
+          "url": "connection-banner-core-android-0.1.0.aar",
+          "size": 47335,
+          "sha512": "ee9fef83381f56576f8e296bcc869ffc7c3770cf5b3c5fa28eaa764e98ac5fa0875bc976aeef59832edfff404b21751172c377682c0eccf0dff8deb72af43de6",
+          "sha256": "cd8112dc8beb4e87c2cffd769ee2b91da073627de30245b04bd774f0ebb27882",
+          "sha1": "95b297a4f66584d7186d141e7eab47225ac41f51",
+          "md5": "49c9a40a99a326b58fae52a23d2f256d"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core.aar",
+          "url": "connection-banner-core-android-0.1.0.aar",
+          "size": 47335,
+          "sha512": "ee9fef83381f56576f8e296bcc869ffc7c3770cf5b3c5fa28eaa764e98ac5fa0875bc976aeef59832edfff404b21751172c377682c0eccf0dff8deb72af43de6",
+          "sha256": "cd8112dc8beb4e87c2cffd769ee2b91da073627de30245b04bd774f0ebb27882",
+          "sha1": "95b297a4f66584d7186d141e7eab47225ac41f51",
+          "md5": "49c9a40a99a326b58fae52a23d2f256d"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "core-android-0.1.0-sources.jar",
+          "url": "connection-banner-core-android-0.1.0-sources.jar",
+          "size": 13461,
+          "sha512": "5ed59c75db4a4a0c853c4031de69ec2903b229935fe9733c4397b17b3cc645d1d4ad7ec6bd33ae5e2de3733c2a422b2e0e732f28ab701d4f496d1de2e8da8187",
+          "sha256": "bd60eb7b8531dd95c11701a836438b59a53f45cdff7557093db0c151853d3465",
+          "sha1": "a0dddc459990b4db216ed2eef141d3c593812b57",
+          "md5": "ccb1dcc23143ce8a98e30c5a29afd68c"
+        }
+      ]
+    }
+  ]
+}

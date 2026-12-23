@@ -1,0 +1,266 @@
+{
+  "about": "How the connection banner must behave. Every engine (Kotlin, Dart) runs all of these. 'server' and 'internet' say how a check is answered from then on: {status, ms}, {fail: 'none' | 'tls', ms} or {hang: true}. Steps run in order; 'wait' moves the clock. 'checks' counts requests to the server so far.",
+  "scenarios": [
+    {
+      "name": "healthy connection shows nothing",
+      "steps": [
+        {"wait": 200},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "an error page is still an answer",
+      "server": {"status": 500, "ms": 100},
+      "steps": [
+        {"wait": 200},
+        {"expect": {"status": "connected", "banner": null}}
+      ]
+    },
+    {
+      "name": "network drop shows offline at once, and back online after",
+      "steps": [
+        {"wait": 1000},
+        {"server": {"fail": "none", "ms": 10}, "internet": {"fail": "none", "ms": 10}},
+        {"network": false},
+        {"expect": {"status": "disconnected", "banner": "offline", "reconnects": 0}},
+        {"wait": 10000},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}},
+        {"network": true},
+        {"wait": 150},
+        {"expect": {"status": "connected", "banner": "back_online", "reconnects": 1}},
+        {"wait": 2500},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "a blip reconnects without saying back online",
+      "steps": [
+        {"wait": 1000},
+        {"network": false},
+        {"expect": {"status": "disconnected", "banner": "offline"}},
+        {"wait": 150},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "no network reported at launch does not flash offline",
+      "steps": [
+        {"network": false},
+        {"expect": {"status": "connected", "banner": null}},
+        {"wait": 50},
+        {"network": true},
+        {"wait": 500},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "really offline at launch",
+      "server": {"fail": "none", "ms": 10},
+      "internet": {"fail": "none", "ms": 10},
+      "steps": [
+        {"network": false},
+        {"expect": {"status": "connected", "banner": null}},
+        {"wait": 200},
+        {"expect": {"status": "disconnected", "banner": "offline"}}
+      ]
+    },
+    {
+      "name": "server down while the internet works",
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable", "banner": "server_unreachable"}}
+      ]
+    },
+    {
+      "name": "captive portal answers with its own page",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"status": 302, "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
+      ]
+    },
+    {
+      "name": "captive portal breaks the secure connection",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"fail": "tls", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
+      ]
+    },
+    {
+      "name": "one lost check is confirmed before any banner",
+      "steps": [
+        {"wait": 1000},
+        {"server": {"fail": "none", "ms": 100}, "internet": {"fail": "none", "ms": 100}},
+        {"apiFailure": true},
+        {"wait": 150},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}},
+        {"wait": 500},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "a failed API call finds an outage before the next timed check",
+      "steps": [
+        {"wait": 1000},
+        {"server": {"fail": "none", "ms": 100}},
+        {"apiFailure": true},
+        {"wait": 500},
+        {"expect": {"status": "server_unreachable", "banner": "server_unreachable"}}
+      ]
+    },
+    {
+      "name": "an API answer ends an outage at once",
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable"}},
+        {"server": {"status": 200, "ms": 100}},
+        {"apiAnswer": 300},
+        {"wait": 150},
+        {"expect": {"status": "connected", "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "slow check shows slow, and only a quick one ends it",
+      "server": {"status": 200, "ms": 3000},
+      "steps": [
+        {"wait": 3100},
+        {"expect": {"status": "slow", "banner": "slow", "reconnects": 0}},
+        {"server": {"status": 200, "ms": 2000}},
+        {"wait": 22100},
+        {"expect": {"status": "slow", "banner": "slow"}},
+        {"server": {"status": 200, "ms": 300}},
+        {"wait": 20400},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "slow API answers show slow, quick ones end it",
+      "steps": [
+        {"wait": 1000},
+        {"apiAnswer": 7000},
+        {"apiAnswer": 7000},
+        {"wait": 500},
+        {"expect": {"status": "connected"}},
+        {"apiAnswer": 7000},
+        {"wait": 500},
+        {"expect": {"status": "slow", "banner": "slow"}},
+        {"apiAnswer": 200},
+        {"apiAnswer": 200},
+        {"apiAnswer": 200},
+        {"wait": 500},
+        {"expect": {"status": "connected", "banner": null}}
+      ]
+    },
+    {
+      "name": "slow banner can be turned off",
+      "config": {"showSlowBanner": false},
+      "server": {"status": 200, "ms": 3000},
+      "steps": [
+        {"wait": 3100},
+        {"expect": {"status": "slow", "banner": null}}
+      ]
+    },
+    {
+      "name": "dismissed banner stays away until the status changes",
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"dismiss": true},
+        {"expect": {"status": "server_unreachable", "banner": null}},
+        {"wait": 20000},
+        {"expect": {"status": "server_unreachable", "banner": null}},
+        {"internet": {"fail": "none", "ms": 100}},
+        {"wait": 6000},
+        {"expect": {"status": "disconnected", "banner": "offline"}}
+      ]
+    },
+    {
+      "name": "retry checks at once",
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"server": {"status": 200, "ms": 100}},
+        {"retry": true},
+        {"wait": 150},
+        {"expect": {"status": "connected", "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "checks every 45 s while fine",
+      "steps": [
+        {"wait": 44000},
+        {"expect": {"checks": 1}},
+        {"wait": 2000},
+        {"expect": {"checks": 2}}
+      ]
+    },
+    {
+      "name": "checks every 5 s while there is a problem",
+      "steps": [
+        {"wait": 1000},
+        {"server": {"fail": "none", "ms": 0}, "internet": {"fail": "none", "ms": 0}},
+        {"network": false},
+        {"wait": 100},
+        {"expect": {"checks": 2}},
+        {"wait": 5000},
+        {"expect": {"checks": 3}},
+        {"wait": 5000},
+        {"expect": {"checks": 4}}
+      ]
+    },
+    {
+      "name": "no checks in the background, one on return",
+      "steps": [
+        {"wait": 1000},
+        {"background": true},
+        {"wait": 600000},
+        {"expect": {"checks": 1}},
+        {"foreground": true},
+        {"wait": 200},
+        {"expect": {"checks": 2, "status": "connected"}}
+      ]
+    },
+    {
+      "name": "a network change during a check makes its result out of date",
+      "server": {"fail": "none", "ms": 1000},
+      "internet": {"fail": "none", "ms": 1000},
+      "steps": [
+        {"wait": 3500},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}},
+        {"network": true},
+        {"wait": 700},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "a check that never answers does not stop the checks",
+      "server": {"hang": true},
+      "internet": {"hang": true},
+      "steps": [
+        {"wait": 49000},
+        {"expect": {"status": "disconnected", "banner": "offline"}},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}},
+        {"wait": 30000},
+        {"expect": {"status": "connected", "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "without a server address only the internet is checked",
+      "config": {"serverUrl": null},
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "connected", "banner": null, "checks": 0}},
+        {"internet": {"fail": "none", "ms": 100}},
+        {"network": false},
+        {"wait": 500},
+        {"expect": {"status": "disconnected", "banner": "offline"}}
+      ]
+    }
+  ]
+}

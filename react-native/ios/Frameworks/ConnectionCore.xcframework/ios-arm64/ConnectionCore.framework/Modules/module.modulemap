@@ -1,0 +1,8 @@
+framework module "ConnectionCore" {
+    umbrella header "ConnectionCore.h"
+
+    export *
+    module * { export * }
+
+    use Foundation
+}

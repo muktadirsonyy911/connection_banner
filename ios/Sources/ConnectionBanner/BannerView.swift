@@ -1,0 +1,153 @@
+import ConnectionCore
+import SwiftUI
+
+/// The banner's look and words.
+public struct BannerStyle {
+    /// Replaces the words of some banners.
+    public var texts: [BannerKind: (title: String, message: String)] = [:]
+    /// Replaces the colours of some banners. The text is white.
+    public var colors: [BannerKind: Color] = [:]
+    /// Language of the built-in words ("bn", "en"); nil follows the app.
+    public var language: String?
+    public var titleFont: Font = .subheadline.weight(.semibold)
+    public var messageFont: Font = .caption
+    /// Whether the user may close the banner.
+    public var dismissible = true
+
+    public init() {}
+
+    private var builtIn: ConnectionCore.BannerTexts {
+        ConnectionCore.BannerTexts.companion.forLanguage(
+            languageTag: language ?? Bundle.main.preferredLocalizations.first ?? "en"
+        )
+    }
+
+    func text(for kind: BannerKind) -> (title: String, message: String) {
+        texts[kind] ?? (builtIn.title(type: kind.core), builtIn.message(type: kind.core))
+    }
+
+    var retry: String { builtIn.retry }
+    var dismiss: String { builtIn.dismiss }
+
+    func color(for kind: BannerKind) -> Color {
+        if let color = colors[kind] { return color }
+        let argb = UInt32(bitPattern: ConnectionCore.BannerColors().of(type: kind.core))
+        return Color(
+            red: Double(argb >> 16 & 0xFF) / 255,
+            green: Double(argb >> 8 & 0xFF) / 255,
+            blue: Double(argb & 0xFF) / 255
+        )
+    }
+}
+
+public extension View {
+    /// Watches the connection and slides the banner in over the top of this view. Put it on the
+    /// app's root view. A sheet covers it; `ConnectionCenter.showOverlay()` stays above sheets.
+    func connectionBanner(
+        serverURL: String?,
+        options: ConnectionOptions = .init(),
+        style: BannerStyle = .init()
+    ) -> some View {
+        overlay(alignment: .top) { BannerSlot(center: .shared, style: style) }
+            .task { ConnectionCenter.shared.start(serverURL: serverURL, options: options) }
+    }
+
+    /// Runs `action` each time the app gets back online, to load again what failed.
+    func onReconnect(perform action: @escaping () -> Void) -> some View {
+        modifier(ReconnectModifier(action: action))
+    }
+}
+
+private struct ReconnectModifier: ViewModifier {
+    let action: () -> Void
+    @State private var seen = ConnectionCenter.shared.state.reconnectCount
+
+    func body(content: Content) -> some View {
+        content.onReceive(ConnectionCenter.shared.$state) { state in
+            if state.reconnectCount != seen {
+                seen = state.reconnectCount
+                action()
+            }
+        }
+    }
+}
+
+/// The place of the banner: empty while there is nothing to say.
+struct BannerSlot: View {
+    @ObservedObject var center: ConnectionCenter
+    let style: BannerStyle
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if let kind = center.state.banner {
+                BannerView(
+                    kind: kind,
+                    style: style,
+                    onRetry: center.checkNow,
+                    onDismiss: center.dismissBanner
+                )
+                .id(kind)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.3), value: center.state.banner)
+    }
+}
+
+struct BannerView: View {
+    let kind: BannerKind
+    let style: BannerStyle
+    let onRetry: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        let text = style.text(for: kind)
+        HStack(spacing: 0) {
+            Image(systemName: kind.symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(.white.opacity(0.2)))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(text.title).font(style.titleFont)
+                Text(text.message).font(style.messageFont).opacity(0.9)
+            }
+            .lineLimit(2)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            if kind.canRetry {
+                Button(action: onRetry) {
+                    Text(style.retry)
+                        .font(style.titleFont)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+            }
+            if style.dismissible, kind != .backOnline {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(style.dismiss)
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundColor(.white)
+        .padding(.leading, 16)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
+        .background(style.color(for: kind).ignoresSafeArea(edges: [.top, .horizontal]))
+        .onAppear {
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: "\(text.title). \(text.message)"
+            )
+        }
+    }
+}

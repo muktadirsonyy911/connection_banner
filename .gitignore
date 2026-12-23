@@ -1,0 +1,16 @@
+.gradle/
+build/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.DS_Store
+node_modules/
+.dart_tool/
+.build/
+.swiftpm/
+DerivedData/
+Pods/
+xcuserdata/
+.claude/
+react-native/lib/

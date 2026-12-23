@@ -1,0 +1,78 @@
+package io.github.muktadirsonyy911.connectionbanner.core
+
+import kotlin.jvm.JvmOverloads
+import kotlin.jvm.JvmStatic
+
+/**
+ * What to check and how often. The defaults suit most apps; only [serverUrl] needs setting.
+ * Values are read once, when the monitor is created.
+ *
+ * Without a [serverUrl] only the internet is checked, so "server unreachable" is never reported.
+ */
+public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: String? = null) {
+    /** Must answer 204 with no body when the internet works. */
+    public var internetCheckUrl: String = "https://www.gstatic.com/generate_204"
+
+    /** How long one step of a check (connect, or read) may take. */
+    public var probeTimeoutMs: Long = 6_000
+
+    /** Time between checks while connected, slow, or in trouble. */
+    public var connectedIntervalMs: Long = 45_000
+    public var slowIntervalMs: Long = 20_000
+    public var problemIntervalMs: Long = 5_000
+
+    /** A check slower than [slowAfterMs] means "slow"; one within [recoverWithinMs] ends it. */
+    public var slowAfterMs: Long = 2_500
+    public var recoverWithinMs: Long = 1_200
+
+    /** "Slow" too when the median of the last API answers is above this. */
+    public var apiSlowAfterMs: Long = 6_000
+
+    /** Whether a slow connection shows a banner. */
+    public var showSlowBanner: Boolean = true
+
+    /** How long "Back online" stays, and how long an outage must last for it to show. */
+    public var backOnlineDurationMs: Long = 2_500
+    public var minOutageForBackOnlineMs: Long = 2_000
+
+    internal fun copy(): ConnectionConfig {
+        val from = this
+        return ConnectionConfig(serverUrl).apply {
+            internetCheckUrl = from.internetCheckUrl
+            probeTimeoutMs = from.probeTimeoutMs
+            connectedIntervalMs = from.connectedIntervalMs
+            slowIntervalMs = from.slowIntervalMs
+            problemIntervalMs = from.problemIntervalMs
+            slowAfterMs = from.slowAfterMs
+            recoverWithinMs = from.recoverWithinMs
+            apiSlowAfterMs = from.apiSlowAfterMs
+            showSlowBanner = from.showSlowBanner
+            backOnlineDurationMs = from.backOnlineDurationMs
+            minOutageForBackOnlineMs = from.minOutageForBackOnlineMs
+        }
+    }
+
+    public companion object {
+        /**
+         * For the Flutter and React Native bridges: keys are this class's property names, and a
+         * missing one keeps its default.
+         */
+        @JvmStatic
+        public fun fromMap(map: Map<String, Any?>): ConnectionConfig =
+            ConnectionConfig(map["serverUrl"] as? String).apply {
+                fun ms(key: String, default: Long) = (map[key] as? Number)?.toLong() ?: default
+                internetCheckUrl = map["internetCheckUrl"] as? String ?: internetCheckUrl
+                probeTimeoutMs = ms("probeTimeoutMs", probeTimeoutMs)
+                connectedIntervalMs = ms("connectedIntervalMs", connectedIntervalMs)
+                slowIntervalMs = ms("slowIntervalMs", slowIntervalMs)
+                problemIntervalMs = ms("problemIntervalMs", problemIntervalMs)
+                slowAfterMs = ms("slowAfterMs", slowAfterMs)
+                recoverWithinMs = ms("recoverWithinMs", recoverWithinMs)
+                apiSlowAfterMs = ms("apiSlowAfterMs", apiSlowAfterMs)
+                showSlowBanner = map["showSlowBanner"] as? Boolean ?: showSlowBanner
+                backOnlineDurationMs = ms("backOnlineDurationMs", backOnlineDurationMs)
+                minOutageForBackOnlineMs =
+                    ms("minOutageForBackOnlineMs", minOutageForBackOnlineMs)
+            }
+    }
+}

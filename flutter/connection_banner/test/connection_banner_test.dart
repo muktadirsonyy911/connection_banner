@@ -1,0 +1,180 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:connection_banner/connection_banner.dart';
+import 'package:connection_banner/src/source.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+class _FakeSource implements ConnectionSource {
+  final List<String> calls = [];
+
+  @override
+  void start(ConnectionConfig config, void Function(ConnectionInfo) onInfo) =>
+      calls.add('start ${config.serverUrl}');
+  @override
+  void checkNow() => calls.add('checkNow');
+  @override
+  void dismissBanner() => calls.add('dismiss');
+  @override
+  void reportNetworkFailure() => calls.add('failure');
+  @override
+  void reportServerAnswered(Duration took) => calls.add('answer');
+}
+
+Widget _app({
+  Widget? home,
+  BannerStyle style = const BannerStyle(),
+  Locale locale = const Locale('en'),
+}) => WidgetsApp(
+  color: const Color(0xFFFFFFFF),
+  locale: locale,
+  supportedLocales: const [Locale('en'), Locale('bn')],
+  localizationsDelegates: const [DefaultWidgetsLocalizations.delegate],
+  builder: ConnectionBanner.init(serverUrl: 'https://a.com', style: style),
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, _, _) => builder(context),
+  ),
+  home: home ?? const SizedBox.expand(),
+);
+
+const ConnectionInfo _offline = ConnectionInfo(
+  status: ConnectionStatus.disconnected,
+  banner: BannerKind.offline,
+);
+
+void main() {
+  final ConnectionMonitor monitor = ConnectionMonitor.instance;
+  final _FakeSource source = _FakeSource();
+  ConnectionSource.instance = source;
+
+  setUp(() {
+    source.calls.clear();
+    monitor.debugSet(const ConnectionInfo());
+  });
+
+  test('words and colours match spec/banner.json', () {
+    final Map<String, dynamic> spec =
+        jsonDecode(File('../../spec/banner.json').readAsStringSync())
+            as Map<String, dynamic>;
+    const BannerStyle style = BannerStyle();
+    for (final String language in ['en', 'bn']) {
+      final Map<String, dynamic> want =
+          (spec['texts'] as Map<String, dynamic>)[language]
+              as Map<String, dynamic>;
+      for (final BannerKind kind in BannerKind.values) {
+        final BannerText text = style.textOf(kind, language);
+        expect([text.title, text.message], want[kind.wireName]);
+      }
+      expect(style.retryOf(language), want['retry']);
+      expect(style.dismissOf(language), want['dismiss']);
+    }
+    for (final BannerKind kind in BannerKind.values) {
+      final String hex = style
+          .colorOf(kind)
+          .toARGB32()
+          .toRadixString(16)
+          .substring(2)
+          .toUpperCase();
+      expect('#$hex', (spec['colors'] as Map<String, dynamic>)[kind.wireName]);
+    }
+  });
+
+  testWidgets('shows, retries, closes and slides away', (tester) async {
+    await tester.pumpWidget(_app());
+    expect(find.text('No internet connection'), findsNothing);
+
+    monitor.debugSet(_offline);
+    await tester.pumpAndSettle();
+    expect(find.text('No internet connection'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    source.calls.clear();
+    await tester.tap(find.text('Retry'));
+    await tester.tap(find.bySemanticsLabel('Dismiss'));
+    expect(source.calls, ['checkNow', 'dismiss']);
+
+    monitor.debugSet(const ConnectionInfo(reconnectCount: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('No internet connection'), findsNothing);
+  });
+
+  testWidgets('Bangla, on a narrow phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(_app(locale: const Locale('bn')));
+    monitor.debugSet(_offline);
+    await tester.pumpAndSettle();
+    expect(find.text('ইন্টারনেট সংযোগ নেই'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('taps pass through where there is no banner', (tester) async {
+    int taps = 0;
+    await tester.pumpWidget(
+      _app(
+        home: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => taps++,
+        ),
+      ),
+    );
+    await tester.tapAt(const Offset(200, 5));
+    expect(taps, 1);
+    monitor.debugSet(_offline);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 5));
+    expect(taps, 1);
+    await tester.tapAt(const Offset(200, 400));
+    expect(taps, 2);
+  });
+
+  testWidgets('RetryOnReconnect retries once per reconnect', (tester) async {
+    int retries = 0;
+    await tester.pumpWidget(
+      _app(
+        home: RetryOnReconnect(
+          onRetry: () => retries++,
+          child: const SizedBox(),
+        ),
+      ),
+    );
+    monitor.debugSet(_offline);
+    expect(retries, 0);
+    monitor.debugSet(const ConnectionInfo(reconnectCount: 1));
+    monitor.debugSet(
+      const ConnectionInfo(reconnectCount: 1, status: ConnectionStatus.slow),
+    );
+    expect(retries, 1);
+  });
+
+  test('WatchedHttpClient reports answers and failures', () async {
+    final Uri url = Uri.parse('https://a.com');
+    final client = WatchedHttpClient(
+      MockClient((request) async => http.Response('', 500)),
+    );
+    await client.get(url);
+    final broken = WatchedHttpClient(
+      MockClient((request) => throw http.ClientException('no route')),
+    );
+    await expectLater(broken.get(url), throwsA(isA<http.ClientException>()));
+    expect(source.calls, ['answer', 'failure']);
+  });
+
+  test('info from the native map', () {
+    expect(
+      ConnectionInfo.fromMap(const {
+        'status': 'disconnected',
+        'banner': 'offline',
+        'reconnectCount': 0,
+      }),
+      _offline,
+    );
+  });
+}

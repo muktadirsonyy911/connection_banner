@@ -1,0 +1,248 @@
+import 'package:flutter/widgets.dart';
+
+import 'banner_icon.dart';
+import 'banner_style.dart';
+import 'model.dart';
+import 'monitor.dart';
+
+/// Builds the app's own banner for [kind] in place of the built-in one.
+typedef ConnectionBannerBuilder =
+    Widget Function(BuildContext context, BannerKind kind);
+
+/// Watches the connection for the whole app and slides a banner in over the
+/// top of every screen. One line in the app:
+///
+/// ```dart
+/// MaterialApp(
+///   builder: ConnectionBanner.init(serverUrl: 'https://api.example.com'),
+/// )
+/// ```
+class ConnectionBanner extends StatefulWidget {
+  const ConnectionBanner({
+    super.key,
+    required this.config,
+    this.style = const BannerStyle(),
+    this.bannerBuilder,
+    required this.child,
+  });
+
+  /// Read once, when the app starts.
+  final ConnectionConfig config;
+  final BannerStyle style;
+  final ConnectionBannerBuilder? bannerBuilder;
+  final Widget child;
+
+  /// For `MaterialApp.builder` (or `CupertinoApp`, `WidgetsApp`). [builder] is
+  /// the app's own builder, if it has one.
+  static TransitionBuilder init({
+    String? serverUrl,
+    ConnectionConfig? config,
+    BannerStyle style = const BannerStyle(),
+    ConnectionBannerBuilder? bannerBuilder,
+    TransitionBuilder? builder,
+  }) {
+    assert(
+      serverUrl == null || config == null,
+      'Set the serverUrl inside config.',
+    );
+    return (context, child) => ConnectionBanner(
+      config: config ?? ConnectionConfig(serverUrl: serverUrl),
+      style: style,
+      bannerBuilder: bannerBuilder,
+      child: builder?.call(context, child) ?? child ?? const SizedBox.shrink(),
+    );
+  }
+
+  @override
+  State<ConnectionBanner> createState() => _ConnectionBannerState();
+}
+
+class _ConnectionBannerState extends State<ConnectionBanner> {
+  @override
+  void initState() {
+    super.initState();
+    ConnectionMonitor.instance.start(widget.config);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.topCenter,
+    children: [
+      Positioned.fill(child: widget.child),
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: ValueListenableBuilder<ConnectionInfo>(
+          valueListenable: ConnectionMonitor.instance,
+          builder: (context, info, _) => AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween(begin: const Offset(0, -1), end: Offset.zero)
+                  .animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+              child: child,
+            ),
+            child: switch (info.banner) {
+              null => const SizedBox(width: double.infinity),
+              final BannerKind kind => KeyedSubtree(
+                key: ValueKey<BannerKind>(kind),
+                child:
+                    widget.bannerBuilder?.call(context, kind) ??
+                    _Banner(kind: kind, style: widget.style),
+              ),
+            },
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Sits above the app's Navigator, so nothing in it may need an Overlay.
+class _Banner extends StatelessWidget {
+  const _Banner({required this.kind, required this.style});
+
+  final BannerKind kind;
+  final BannerStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final String language =
+        Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+    final BannerText text = style.textOf(kind, language);
+    final TextStyle base = const TextStyle(
+      color: Color(0xFFFFFFFF),
+      fontSize: 12,
+      height: 1.35,
+      decoration: TextDecoration.none,
+    ).merge(style.textStyle);
+    final TextStyle strong = base.copyWith(
+      fontSize: (base.fontSize ?? 12) + 2,
+      fontWeight: FontWeight.w600,
+    );
+    return GestureDetector(
+      // Taps must not reach the screen underneath.
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      excludeFromSemantics: true,
+      child: ColoredBox(
+        color: style.colorOf(kind),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
+            child: Row(
+              children: [
+                const SizedBox(height: 48),
+                DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: Color(0x33FFFFFF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: BannerIcon(kind),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    container: true,
+                    label: '${text.title}. ${text.message}',
+                    excludeSemantics: true,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: strong,
+                        ),
+                        Text(
+                          text.message,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: base,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (kind.canRetry)
+                  _Tap(
+                    label: style.retryOf(language),
+                    onTap: ConnectionMonitor.instance.checkNow,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      // Large text must leave room for the message.
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 96),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(style.retryOf(language), style: strong),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (style.dismissible && kind != BannerKind.backOnline)
+                  _Tap(
+                    label: style.dismissOf(language),
+                    onTap: ConnectionMonitor.instance.dismissBanner,
+                    child: const BannerIcon(null),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A 48-point button that dims while pressed.
+class _Tap extends StatefulWidget {
+  const _Tap({required this.label, required this.onTap, required this.child});
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_Tap> createState() => _TapState();
+}
+
+class _TapState extends State<_Tap> {
+  bool _pressed = false;
+
+  void _set(bool pressed) => setState(() => _pressed = pressed);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.label,
+    onTap: widget.onTap,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      onTapDown: (_) => _set(true),
+      onTapUp: (_) => _set(false),
+      onTapCancel: () => _set(false),
+      child: Opacity(
+        opacity: _pressed ? 0.5 : 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(widthFactor: 1, heightFactor: 1, child: widget.child),
+        ),
+      ),
+    ),
+  );
+}
