@@ -2,15 +2,16 @@
 # Publishes one version everywhere with one command.
 #
 #   scripts/release.sh 0.1.0             every platform
-#   scripts/release.sh 0.1.0 pub npm     only these: pub npm maven cocoapods
+#   scripts/release.sh 0.1.0 pub npm     only these: pub npm maven
 #   scripts/release.sh --check           which accounts are ready; changes nothing
 #
-# Swift Package Manager needs only the git tag, which every release makes.
+# Swift Package Manager needs only the git tag, which every release makes. CocoaPods takes no new
+# releases since December 2026; its users install from the tag too.
 # Run it again after a failure: what is already published is skipped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-ALL="pub npm maven cocoapods"
+ALL="pub npm maven"
 GROUP_PATH=io/github/muktadirsonyy911
 LOGS=build/release
 
@@ -36,7 +37,6 @@ ready() {
     npm) npm whoami >/dev/null 2>&1 ;;
     maven) gradle_has mavenCentralUsername && gradle_has mavenCentralPassword &&
       gradle_has signingInMemoryKey ;;
-    cocoapods) pod trunk me >/dev/null 2>&1 ;;
   esac
 }
 
@@ -45,7 +45,6 @@ how_to_sign_in() {
     pub) echo "run: dart pub login" ;;
     npm) echo "run: npm login" ;;
     maven) echo "run: scripts/setup-maven.sh (see RELEASING.md)" ;;
-    cocoapods) echo "run: pod trunk register <email> '<name>', then open the link in the email" ;;
   esac
 }
 
@@ -84,8 +83,6 @@ published() {
       answers "https://pub.dev/api/packages/connection_banner_dio/versions/$version" ;;
     npm) answers "https://registry.npmjs.org/react-native-connection-banner/$version" ;;
     maven) answers "https://repo.maven.apache.org/maven2/$GROUP_PATH/connection-banner/$version/connection-banner-$version.pom" ;;
-    cocoapods) curl -fsS https://trunk.cocoapods.org/api/v1/pods/ConnectionBanner 2>/dev/null |
-      grep -q "\"name\":\"$version\"" ;;
   esac
 }
 
@@ -145,7 +142,6 @@ publish_pub() {
 }
 publish_npm() { (cd react-native && npm publish --access public); }
 publish_maven() { ./gradlew publishAndReleaseToMavenCentral; }
-publish_cocoapods() { pod trunk push ConnectionBanner.podspec; }
 
 publish() {
   rm -f "$LOGS/$1.result"
@@ -163,8 +159,7 @@ publish() {
 echo "Publishing (a few minutes)"
 publish pub &
 publish npm &
-# One after the other: both compile, which is too much at once for a small Mac.
-(publish maven; publish cocoapods) &
+publish maven &
 wait
 
 failed=""

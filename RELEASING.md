@@ -7,8 +7,7 @@ scripts/release.sh 0.2.0
 ```
 
 It sets the version everywhere, builds, tests, commits, tags and pushes, then uploads to pub.dev,
-npm, Maven Central and CocoaPods at the same time. The tag is the release for Swift Package
-Manager. If one of them fails, run the same command again: it skips what is already published.
+npm and Maven Central at the same time. The tag is the release for Swift Package Manager. If one of them fails, run the same command again: it skips what is already published.
 
 ```bash
 scripts/release.sh --check          # which accounts are ready
@@ -21,7 +20,6 @@ scripts/release.sh 0.2.0 pub npm    # only some of them
 |---|---|
 | pub.dev | `dart pub login`. The Google account you use owns the packages |
 | npm | `npm login`. If your account asks for a code on every publish, use an access token that is allowed to skip it: `npm config set //registry.npmjs.org/:_authToken <token>` |
-| CocoaPods | `pod trunk register <email> '<name>'`, then open the link in the email |
 | Maven Central | See below |
 
 ### Maven Central
@@ -34,4 +32,6 @@ scripts/release.sh 0.2.0 pub npm    # only some of them
    anywhere else.
 
 The Flutter and React Native packages carry the Android core and the XCFramework inside
-themselves, so they do not wait for Maven Central or CocoaPods.
+themselves, so they do not wait for Maven Central.
+
+CocoaPods takes no new releases since December 2, 2026. The podspec stays for installing from the tag.
