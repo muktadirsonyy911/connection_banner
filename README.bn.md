@@ -3,6 +3,21 @@
 সংযোগে কী সমস্যা, ব্যবহারকারীকে তা জানায়। সংযোগ ফিরলে যে স্ক্রিন লোড হয়নি, সেটা আবার লোড করে।
 Android (Kotlin ও Java), iOS, Flutter ও React Native-এর জন্য। [English](README.md)
 
+## শুরু
+
+Install করুন, তারপর নিজের সার্ভারের ঠিকানা দিয়ে এক লাইন লিখুন:
+
+| Platform | Install | যে লাইন লিখবেন |
+|---|---|---|
+| [Android](#android) | `io.github.muktadirsonyy911:connection-banner` | `ConnectionBanner.install(this, "https://api.example.com")` |
+| [iOS](#ios) | Swift Package Manager, এই repository | `.connectionBanner(serverURL: "https://api.example.com")` |
+| [Flutter](#flutter) | `flutter pub add connection_banner` | `builder: ConnectionBanner.init(serverUrl: 'https://api.example.com')` |
+| [React Native](#react-native) | `npm install react-native-connection-banner` | `<ConnectionBannerProvider serverUrl="https://api.example.com">` |
+
+এতেই কাজ শেষ, আলাদা কোনো permission দিতে হয় না। Airplane mode চালু করলেই ব্যানার দেখবেন। নিচের বাকি সব ঐচ্ছিক।
+
+## কোন অবস্থার কী মানে
+
 | Status | মানে |
 |---|---|
 | `connected` | সার্ভার দ্রুত সাড়া দিচ্ছে |

@@ -2,6 +2,34 @@
 
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 
+## Start
+
+React Native 0.80 or later, with the New Architecture.
+
+```bash
+npm install react-native-connection-banner
+cd ios && pod install
+```
+
+Put the provider around your app, with the address of your own server:
+
+```tsx
+import { ConnectionBannerProvider } from 'react-native-connection-banner';
+
+export default function Root() {
+  return (
+    <ConnectionBannerProvider serverUrl="https://api.example.com">
+      <App />
+    </ConnectionBannerProvider>
+  );
+}
+```
+
+That's all: no permissions to add and no native code to write. Build the app again, then turn on
+airplane mode to see the banner. It has native code, so Expo Go can't run it.
+
+## What it tells apart
+
 | Status | Meaning |
 |---|---|
 | `connected` | The server answers quickly |
@@ -15,27 +43,22 @@ problem, never in the background. If your server doesn't answer, it asks Google'
 check, to tell "server down" from "no internet". The phone's own network events and your API calls
 make it react at once.
 
-## Use
-
-React Native 0.80 or later, with the New Architecture.
+## Optional
 
 ```tsx
-<ConnectionBannerProvider serverUrl="https://api.example.com">
-  <App />
-</ConnectionBannerProvider>
+const { status, isOnline, checkNow } = useConnection(); // the status
+useOnReconnect(reload);     // load a failed screen again
+
+const api = watchFetch();   // use it in place of fetch: the banner reacts at once
+watchAxios(axiosInstance);  // the same for axios
 ```
 
-```tsx
-const { status, isOnline, checkNow } = useConnection();
-useOnReconnect(reload);
+Use `watchFetch` and `watchAxios` only for calls to your own server. Another site being down says
+nothing about yours.
 
-const api = watchFetch();   // use it in place of fetch
-watchAxios(axiosInstance);
-```
+Words, colours and fonts are in the provider's `bannerStyle`, times and limits in `config`. To draw
+your own banner, pass `renderBanner`.
 
 A React Native `Modal` covers the banner.
 
-**Give the interceptors only to clients that call your own server.** Another site being down says
-nothing about yours.
-
-Full guide: https://github.com/muktadirsonyy911/connection_banner
+Android, iOS and Flutter: https://github.com/muktadirsonyy911/connection_banner

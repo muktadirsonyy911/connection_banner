@@ -3,6 +3,22 @@
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 For Android (Kotlin and Java), iOS, Flutter and React Native. [বাংলা](README.bn.md)
 
+## Start
+
+Install it, then add one line with the address of your own server:
+
+| Platform | Install | The line |
+|---|---|---|
+| [Android](#android) | `io.github.muktadirsonyy911:connection-banner` | `ConnectionBanner.install(this, "https://api.example.com")` |
+| [iOS](#ios) | Swift Package Manager, this repository | `.connectionBanner(serverURL: "https://api.example.com")` |
+| [Flutter](#flutter) | `flutter pub add connection_banner` | `builder: ConnectionBanner.init(serverUrl: 'https://api.example.com')` |
+| [React Native](#react-native) | `npm install react-native-connection-banner` | `<ConnectionBannerProvider serverUrl="https://api.example.com">` |
+
+That's all: there are no permissions to add. Turn on airplane mode to see the banner. Everything
+else below is optional.
+
+## What it tells apart
+
 | Status | Meaning |
 |---|---|
 | `connected` | The server answers quickly |

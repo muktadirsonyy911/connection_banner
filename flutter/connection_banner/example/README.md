@@ -1,17 +1,11 @@
-# connection_banner_example
+# connection_banner example
 
-Demonstrates how to use the connection_banner plugin.
+```bash
+flutter run
+```
 
-## Getting Started
+Turn on airplane mode to see the banner, then tap the refresh button: the call fails. Turn airplane
+mode off: the banner says "Back online" and the screen loads again by itself.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The banner needs one line, in `ExampleApp` in [lib/main.dart](lib/main.dart). The rest shows the
+optional parts: the status, an `http` client the banner learns from, and `RetryOnReconnect`.
