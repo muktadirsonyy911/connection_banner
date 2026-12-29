@@ -7,5 +7,9 @@ flutter run
 Turn on airplane mode to see the banner, then tap the refresh button: the call fails. Turn airplane
 mode off: the banner says "Back online" and the screen loads again by itself.
 
-The banner needs one line, in `ExampleApp` in [lib/main.dart](lib/main.dart). The rest shows the
-optional parts: the status, an `http` client the banner learns from, and `RetryOnReconnect`.
+[lib/main.dart](lib/main.dart) has four numbered steps. Only the first is needed:
+
+1. The banner: one line in `MaterialApp`.
+2. The Dio interceptor, so the banner reacts at once.
+3. One error view with `RetryOnReconnect`, so every failed screen loads again by itself.
+4. The status, to say why it failed.

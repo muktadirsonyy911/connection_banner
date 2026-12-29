@@ -48,6 +48,30 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  connection_banner_dio:
+    dependency: "direct main"
+    description:
+      name: connection_banner_dio
+      sha256: "847fff28b14164aee186da33be9aa0a88c64c0ba5d55c2804a3bc96902a6041f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
+  dio:
+    dependency: "direct main"
+    description:
+      name: dio
+      sha256: "3db13cc43fac8a1c83bab6e6a66772115f9c764395e83bf034df5f84913deecd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.12.0"
+  dio_web_adapter:
+    dependency: transitive
+    description:
+      name: dio_web_adapter
+      sha256: "979202d0c1d83c52cbe46fbde2b170152836fc25a7cfc52f74535e7a2c1f71dc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.3"
   fake_async:
     dependency: transitive
     description:
@@ -159,6 +183,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.0"
+  mime:
+    dependency: transitive
+    description:
+      name: mime
+      sha256: bd47de35f07e27267e69c8c8b22edf9473bfee170a60d60fcc93730c5144b7f6
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
   path:
     dependency: transitive
     description:

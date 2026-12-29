@@ -11,6 +11,13 @@ dependencies:
 
   connection_banner:
     path: ../
+  connection_banner_dio: ^0.1.0
+  dio: ^5.9.0
+
+# So that connection_banner_dio uses the package in this folder too.
+dependency_overrides:
+  connection_banner:
+    path: ../
 
 dev_dependencies:
   flutter_test:
