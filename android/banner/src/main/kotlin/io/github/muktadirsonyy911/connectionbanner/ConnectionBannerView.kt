@@ -52,9 +52,9 @@ public class ConnectionBannerView @JvmOverloads constructor(
             setColor(0x33FFFFFF)
         }
     }
-    private val title = label(14f, Color.WHITE)
-    private val message = label(12f, 0xE6FFFFFF.toInt())
-    private val retry = label(14f, Color.WHITE).apply {
+    private val title = label(14f, Color.WHITE, lines = 1)
+    private val message = label(12f, 0xE6FFFFFF.toInt(), lines = 2)
+    private val retry = label(14f, Color.WHITE, lines = 1).apply {
         gravity = Gravity.CENTER
         minHeight = dp(48)
         setPadding(dp(12), 0, dp(12), 0)
@@ -158,10 +158,10 @@ public class ConnectionBannerView @JvmOverloads constructor(
         icon.setImageResource(type.iconRes)
         title.text = texts.title(type)
         message.text = texts.message(type)
-        title.setTypeface(style.typeface, Typeface.BOLD)
-        message.typeface = style.typeface
+        setLook(title, style.titleTextAppearance, Typeface.BOLD)
+        setLook(message, style.messageTextAppearance, Typeface.NORMAL)
         retry.text = texts.retry
-        retry.setTypeface(style.typeface, Typeface.BOLD)
+        setLook(retry, style.titleTextAppearance, Typeface.BOLD)
         retry.visibility = if (type.canRetry) VISIBLE else GONE
         close.contentDescription = texts.dismiss
         close.visibility =
@@ -171,10 +171,15 @@ public class ConnectionBannerView @JvmOverloads constructor(
 
     private fun language(): String = resources.configuration.locales[0].language
 
-    private fun label(sizeSp: Float, color: Int) = TextView(context).apply {
+    private fun setLook(view: TextView, appearance: Int, weight: Int) {
+        if (appearance != 0) view.setTextAppearance(appearance)
+        if (appearance == 0 || style.typeface != null) view.setTypeface(style.typeface, weight)
+    }
+
+    private fun label(sizeSp: Float, color: Int, lines: Int) = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setTextColor(color)
-        maxLines = 2
+        maxLines = lines
         ellipsize = TextUtils.TruncateAt.END
     }
 

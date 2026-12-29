@@ -139,6 +139,16 @@ A React Native `Modal` covers the banner.
 Times, the slow limits and the check address are in `ConnectionConfig` (`ConnectionOptions` in
 Swift). Words, colours and fonts are in `BannerStyle`. The built-in words are Bangla and English.
 
+The title takes one line and the message up to two. To change their font and style:
+
+| Platform | All the text | Title | Message |
+|---|---|---|---|
+| Android | `typeface` | `titleTextAppearance` | `messageTextAppearance` |
+| Compose (`ConnectionBannerHost`) | `fontFamily` | `titleStyle` | `messageStyle` |
+| iOS | | `titleFont` | `messageFont` |
+| Flutter | `textStyle` | `titleStyle` | `messageStyle` |
+| React Native (`bannerStyle`) | | `titleStyle` | `messageStyle` |
+
 **Give the interceptors only to clients that call your own server.** Another site being down says
 nothing about yours.
 

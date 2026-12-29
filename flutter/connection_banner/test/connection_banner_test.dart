@@ -157,6 +157,29 @@ void main() {
     expect((await styleOf(words.message, own)).fontFamily, 'Own');
   });
 
+  testWidgets('one line of title, two of message, each with its own style', (
+    tester,
+  ) async {
+    const BannerStyle style = BannerStyle(
+      textStyle: TextStyle(fontFamily: 'Own'),
+      titleStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      messageStyle: TextStyle(fontFamily: 'Other'),
+    );
+    await tester.pumpWidget(_app(style: style));
+    monitor.debugSet(_offline);
+    await tester.pumpAndSettle();
+    final BannerText words = style.textOf(BannerKind.offline, 'en');
+    final Text title = tester.widget(find.text(words.title));
+    expect(title.maxLines, 1);
+    expect(title.style!.fontFamily, 'Own');
+    expect(title.style!.fontSize, 18);
+    expect(title.style!.fontWeight, FontWeight.w700);
+    final Text message = tester.widget(find.text(words.message));
+    expect(message.maxLines, 2);
+    expect(message.style!.fontFamily, 'Other');
+    expect(message.style!.fontSize, 12);
+  });
+
   testWidgets('taps pass through where there is no banner', (tester) async {
     int taps = 0;
     await tester.pumpWidget(

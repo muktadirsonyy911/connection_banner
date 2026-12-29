@@ -101,7 +101,9 @@ final message = switch (ConnectionMonitor.instance.value.status) {
 ConnectionBanner.init(
   serverUrl: 'https://api.example.com',
   style: const BannerStyle(
-    textStyle: TextStyle(fontFamily: 'Inter'),
+    textStyle: TextStyle(fontFamily: 'Inter'), // all the text
+    titleStyle: TextStyle(fontSize: 15),       // only the title and "Retry"
+    messageStyle: TextStyle(fontSize: 13),     // only the message
     colors: {BannerKind.offline: Color(0xFF111827)},
     texts: {
       BannerKind.offline: (title: 'You are offline', message: 'Check your connection.'),
@@ -109,6 +111,8 @@ ConnectionBanner.init(
   ),
 )
 ```
+
+The title takes one line and the message up to two, so keep your own words short.
 
 To draw your own banner, pass `bannerBuilder: (context, kind) => ...`.
 

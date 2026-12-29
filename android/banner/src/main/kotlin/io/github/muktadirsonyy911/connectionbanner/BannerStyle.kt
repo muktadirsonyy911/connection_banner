@@ -14,6 +14,13 @@ public class BannerStyle {
     /** Null uses the phone's font. */
     public var typeface: Typeface? = null
 
+    /**
+     * Text appearances (`R.style...`) for the title with the "Retry" label, and for the message:
+     * size, colour, weight and font. 0 keeps the built-in look. [typeface] wins over their font.
+     */
+    public var titleTextAppearance: Int = 0
+    public var messageTextAppearance: Int = 0
+
     /** Whether the user may close the banner. */
     public var dismissible: Boolean = true
 }

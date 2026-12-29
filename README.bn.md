@@ -107,4 +107,7 @@ watchAxios(axiosInstance);
 - Interceptor শুধু সেই client-এ দিন, যেটা আপনার নিজের সার্ভারে কল করে। অন্য সাইট বন্ধ থাকলে তা আপনার
   সার্ভারের খবর নয়।
 - সময় ও সীমা বদলাতে `ConnectionConfig` (Swift-এ `ConnectionOptions`), লেখা ও রং বদলাতে `BannerStyle`।
+- শিরোনাম এক লাইনে আর বার্তা সর্বোচ্চ দুই লাইনে দেখায়। Font ও style বদলাতে Flutter-এ `textStyle`, `titleStyle`,
+  `messageStyle`; React Native-এ `titleStyle`, `messageStyle`; iOS-এ `titleFont`, `messageFont`; Android-এ
+  `typeface`, `titleTextAppearance`, `messageTextAppearance`।
 - তৈরি লেখা বাংলা ও ইংরেজিতে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।

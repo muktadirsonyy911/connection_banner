@@ -9,7 +9,9 @@ public struct BannerStyle {
     public var colors: [BannerKind: Color] = [:]
     /// Language of the built-in words ("bn", "en"); nil follows the app.
     public var language: String?
+    /// Font, size and weight of the title (one line) and the "Retry" label.
     public var titleFont: Font = .subheadline.weight(.semibold)
+    /// Font, size and weight of the message (up to two lines).
     public var messageFont: Font = .caption
     /// Whether the user may close the banner.
     public var dismissible = true
@@ -109,10 +111,9 @@ struct BannerView: View {
                 .background(Circle().fill(.white.opacity(0.2)))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(text.title).font(style.titleFont)
-                Text(text.message).font(style.messageFont).opacity(0.9)
+                Text(text.title).font(style.titleFont).lineLimit(1)
+                Text(text.message).font(style.messageFont).opacity(0.9).lineLimit(2)
             }
-            .lineLimit(2)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)

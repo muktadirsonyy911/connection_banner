@@ -126,10 +126,13 @@ class _Banner extends StatelessWidget {
       height: 1.35,
       decoration: TextDecoration.none,
     ).merge(style.textStyle);
-    final TextStyle strong = base.copyWith(
-      fontSize: (base.fontSize ?? 12) + 2,
-      fontWeight: FontWeight.w600,
-    );
+    final TextStyle titleStyle = base
+        .copyWith(
+          fontSize: (base.fontSize ?? 12) + 2,
+          fontWeight: FontWeight.w600,
+        )
+        .merge(style.titleStyle);
+    final TextStyle messageStyle = base.merge(style.messageStyle);
     return GestureDetector(
       // Taps must not reach the screen underneath.
       behavior: HitTestBehavior.opaque,
@@ -167,15 +170,15 @@ class _Banner extends StatelessWidget {
                       children: [
                         Text(
                           text.title,
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: strong,
+                          style: titleStyle,
                         ),
                         Text(
                           text.message,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: base,
+                          style: messageStyle,
                         ),
                       ],
                     ),
@@ -192,7 +195,10 @@ class _Banner extends StatelessWidget {
                         constraints: const BoxConstraints(maxWidth: 96),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(style.retryOf(language), style: strong),
+                          child: Text(
+                            style.retryOf(language),
+                            style: titleStyle,
+                          ),
                         ),
                       ),
                     ),

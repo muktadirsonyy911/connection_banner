@@ -34,11 +34,11 @@ public class BannerTexts private constructor(
                 ),
                 BannerType.SERVER_UNREACHABLE to Pair(
                     "Can't reach the server",
-                    "Your internet works, but the server isn't answering. Please try again shortly.",
+                    "Your internet works, but our server doesn't. Try again soon.",
                 ),
                 BannerType.CAPTIVE_PORTAL to Pair(
                     "Wi-Fi sign-in needed",
-                    "This Wi-Fi needs you to sign in. Open your browser to sign in, or switch to mobile data.",
+                    "Sign in from your browser, or switch to mobile data.",
                 ),
                 BannerType.SLOW to Pair("Slow connection", "Things may take longer to load."),
                 BannerType.BACK_ONLINE to Pair("Back online", "Refreshing what didn't load."),
@@ -52,15 +52,15 @@ public class BannerTexts private constructor(
             mutableMapOf(
                 BannerType.OFFLINE to Pair(
                     "ইন্টারনেট সংযোগ নেই",
-                    "আপনার Wi-Fi বা মোবাইল ডেটা পরীক্ষা করুন। সংযোগ ফিরলে স্বয়ংক্রিয়ভাবে যুক্ত হবে।",
+                    "Wi-Fi বা মোবাইল ডেটা দেখুন। নিজে থেকেই আবার যুক্ত হবে।",
                 ),
                 BannerType.SERVER_UNREACHABLE to Pair(
                     "সার্ভারে পৌঁছানো যাচ্ছে না",
-                    "আপনার ইন্টারনেট চালু আছে, কিন্তু সার্ভার সাড়া দিচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+                    "ইন্টারনেট আছে, সার্ভার সাড়া দিচ্ছে না। একটু পর চেষ্টা করুন।",
                 ),
                 BannerType.CAPTIVE_PORTAL to Pair(
                     "Wi-Fi-তে সাইন ইন প্রয়োজন",
-                    "এই Wi-Fi ব্যবহার করতে সাইন ইন করতে হবে। ব্রাউজার খুলে সাইন ইন করুন, অথবা মোবাইল ডেটা ব্যবহার করুন।",
+                    "ব্রাউজারে সাইন ইন করুন, অথবা মোবাইল ডেটা ব্যবহার করুন।",
                 ),
                 BannerType.SLOW to Pair("ধীর সংযোগ", "লোড হতে বেশি সময় লাগতে পারে।"),
                 BannerType.BACK_ONLINE to Pair("আবার অনলাইনে", "যা লোড হয়নি তা আবার লোড হচ্ছে।"),

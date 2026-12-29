@@ -96,6 +96,9 @@ public fun OnReconnect(
  * Shows the banner over the top of [content]. For apps that start the monitor with
  * [ConnectionBanner.startMonitor]; with [ConnectionBanner.install] every activity has a banner
  * already, Compose ones too.
+ *
+ * [fontFamily] sets the font of all the text. [titleStyle] (also for "Retry") and [messageStyle]
+ * are merged over the built-in look.
  */
 @Composable
 public fun ConnectionBannerHost(
@@ -105,6 +108,8 @@ public fun ConnectionBannerHost(
     colors: BannerColors = remember { BannerColors() },
     fontFamily: FontFamily? = null,
     dismissible: Boolean = true,
+    titleStyle: TextStyle = TextStyle.Default,
+    messageStyle: TextStyle = TextStyle.Default,
     content: @Composable () -> Unit,
 ) {
     val state by rememberConnectionState(monitor)
@@ -126,7 +131,17 @@ public fun ConnectionBannerHost(
                     type = type,
                     texts = words,
                     color = Color(colors.of(type)),
-                    fontFamily = fontFamily,
+                    titleStyle = TextStyle(
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = fontFamily,
+                    ).merge(titleStyle),
+                    messageStyle = TextStyle(
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 12.sp,
+                        fontFamily = fontFamily,
+                    ).merge(messageStyle),
                     onRetry = if (type.canRetry) monitor::checkNow else null,
                     onDismiss = if (dismissible && type != BannerType.BACK_ONLINE) {
                         monitor::dismissBanner
@@ -144,16 +159,11 @@ private fun Banner(
     type: BannerType,
     texts: BannerTexts,
     color: Color,
-    fontFamily: FontFamily?,
+    titleStyle: TextStyle,
+    messageStyle: TextStyle,
     onRetry: (() -> Unit)?,
     onDismiss: (() -> Unit)?,
 ) {
-    val titleStyle = TextStyle(
-        color = Color.White,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.SemiBold,
-        fontFamily = fontFamily,
-    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -182,16 +192,12 @@ private fun Banner(
             BasicText(
                 texts.title(type),
                 style = titleStyle,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             BasicText(
                 texts.message(type),
-                style = TextStyle(
-                    color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 12.sp,
-                    fontFamily = fontFamily,
-                ),
+                style = messageStyle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -204,7 +210,7 @@ private fun Banner(
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { BasicText(texts.retry, style = titleStyle) }
+            ) { BasicText(texts.retry, style = titleStyle, maxLines = 1) }
         }
         if (onDismiss != null) {
             Image(

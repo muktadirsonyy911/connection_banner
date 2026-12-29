@@ -147,7 +147,7 @@ function Banner({
         accessibilityLiveRegion="polite"
         accessibilityLabel={`${title}. ${message}`}
       >
-        <Text style={[styles.title, bannerStyle.titleStyle]} numberOfLines={2}>
+        <Text style={[styles.title, bannerStyle.titleStyle]} numberOfLines={1}>
           {title}
         </Text>
         <Text

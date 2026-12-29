@@ -56,8 +56,20 @@ watchAxios(axiosInstance);  // the same for axios
 Use `watchFetch` and `watchAxios` only for calls to your own server. Another site being down says
 nothing about yours.
 
-Words, colours and fonts are in the provider's `bannerStyle`, times and limits in `config`. To draw
-your own banner, pass `renderBanner`.
+Words, colours and text styles are in the provider's `bannerStyle`, times and limits in `config`:
+
+```tsx
+<ConnectionBannerProvider
+  serverUrl="https://api.example.com"
+  bannerStyle={{
+    titleStyle: { fontFamily: 'Inter-SemiBold' },
+    messageStyle: { fontFamily: 'Inter-Regular', fontSize: 13 },
+  }}
+>
+```
+
+The title takes one line and the message up to two, so keep your own words short. To draw your own
+banner, pass `renderBanner`.
 
 A React Native `Modal` covers the banner.
 

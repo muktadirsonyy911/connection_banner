@@ -15,7 +15,9 @@ export interface BannerStyle {
   dismissLabel?: string;
   /** Replaces the colours of some banners. Text and icons are white. */
   colors?: Partial<Record<BannerType, string>>;
+  /** The title (one line) and the "Retry" label: `fontFamily`, `fontSize`... */
   titleStyle?: TextStyle;
+  /** The message (up to two lines). */
   messageStyle?: TextStyle;
   /** Whether the user may close the banner. Default true. */
   dismissible?: boolean;
@@ -45,12 +47,12 @@ const ENGLISH: Words = {
     server_unreachable: {
       title: "Can't reach the server",
       message:
-        "Your internet works, but the server isn't answering. Please try again shortly.",
+        "Your internet works, but our server doesn't. Try again soon.",
     },
     captive_portal: {
       title: 'Wi-Fi sign-in needed',
       message:
-        'This Wi-Fi needs you to sign in. Open your browser to sign in, or switch to mobile data.',
+        'Sign in from your browser, or switch to mobile data.',
     },
     slow: {
       title: 'Slow connection',
@@ -70,17 +72,17 @@ const BANGLA: Words = {
     offline: {
       title: 'ইন্টারনেট সংযোগ নেই',
       message:
-        'আপনার Wi-Fi বা মোবাইল ডেটা পরীক্ষা করুন। সংযোগ ফিরলে স্বয়ংক্রিয়ভাবে যুক্ত হবে।',
+        'Wi-Fi বা মোবাইল ডেটা দেখুন। নিজে থেকেই আবার যুক্ত হবে।',
     },
     server_unreachable: {
       title: 'সার্ভারে পৌঁছানো যাচ্ছে না',
       message:
-        'আপনার ইন্টারনেট চালু আছে, কিন্তু সার্ভার সাড়া দিচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+        'ইন্টারনেট আছে, সার্ভার সাড়া দিচ্ছে না। একটু পর চেষ্টা করুন।',
     },
     captive_portal: {
       title: 'Wi-Fi-তে সাইন ইন প্রয়োজন',
       message:
-        'এই Wi-Fi ব্যবহার করতে সাইন ইন করতে হবে। ব্রাউজার খুলে সাইন ইন করুন, অথবা মোবাইল ডেটা ব্যবহার করুন।',
+        'ব্রাউজারে সাইন ইন করুন, অথবা মোবাইল ডেটা ব্যবহার করুন।',
     },
     slow: {
       title: 'ধীর সংযোগ',

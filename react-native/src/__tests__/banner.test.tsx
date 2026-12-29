@@ -69,7 +69,7 @@ test('provider shows the state and its banner', async () => {
       <ConnectionBannerProvider
         serverUrl="https://a.com"
         config={{ slowAfterMs: 1000, recoverWithinMs: undefined }}
-        bannerStyle={{ language: 'en' }}
+        bannerStyle={{ language: 'en', titleStyle: { fontFamily: 'Own' } }}
       >
         <Screen />
       </ConnectionBannerProvider>,
@@ -86,7 +86,12 @@ test('provider shows the state and its banner', async () => {
     mockNative.emit({ status: 'disconnected', banner: 'offline', reconnectCount: 0 }),
   );
   expect(json()).toContain('disconnected false');
-  expect(json()).toContain('No internet connection');
+  const [title, message] = spec.texts.en.offline;
+  const text = (words: string) =>
+    tree.root.findAllByType(Text).find((node) => node.props.children === words)!;
+  expect(text(title).props.numberOfLines).toBe(1);
+  expect(text(title).props.style).toContainEqual({ fontFamily: 'Own' });
+  expect(text(message).props.numberOfLines).toBe(2);
   const button = (label: string) =>
     tree.root.findAll(
       (node) =>
