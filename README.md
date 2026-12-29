@@ -70,7 +70,7 @@ To draw the banner with Compose, start with `ConnectionBanner.startMonitor(...)`
 Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banner`. iOS 15 and later. With CocoaPods:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.1.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.1.1'
 ```
 
 ```swift
