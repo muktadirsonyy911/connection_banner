@@ -116,8 +116,13 @@ class _Banner extends StatelessWidget {
         Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
     final BannerText text = style.textOf(kind, language);
     final TextStyle base = const TextStyle(
+      // Above the Navigator the inherited style is MaterialApp's fallback:
+      // monospace and extra bold.
+      inherit: false,
       color: Color(0xFFFFFFFF),
       fontSize: 12,
+      fontWeight: FontWeight.w400,
+      textBaseline: TextBaseline.alphabetic,
       height: 1.35,
       decoration: TextDecoration.none,
     ).merge(style.textStyle);

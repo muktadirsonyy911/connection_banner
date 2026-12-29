@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:connection_banner/connection_banner.dart';
 import 'package:connection_banner/src/source.dart';
-import 'package:flutter/widgets.dart';
+// The package supports Flutter versions from before material_ui.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -113,6 +115,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ইন্টারনেট সংযোগ নেই'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("MaterialApp's fallback text style stays out", (tester) async {
+    Future<TextStyle> styleOf(String text, BannerStyle style) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: ConnectionBanner.init(
+            serverUrl: 'https://a.com',
+            style: style,
+          ),
+          home: const SizedBox.expand(),
+        ),
+      );
+      monitor.debugSet(_offline);
+      await tester.pumpAndSettle();
+      return tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!;
+    }
+
+    const BannerStyle plain = BannerStyle();
+    final BannerText words = plain.textOf(BannerKind.offline, 'en');
+    final TextStyle message = await styleOf(words.message, plain);
+    expect(message.fontFamily, isNull);
+    expect(message.fontWeight ?? FontWeight.w400, FontWeight.w400);
+    expect(message.decoration, TextDecoration.none);
+    final TextStyle title = await styleOf(words.title, plain);
+    expect(title.fontFamily, isNull);
+    expect(title.fontWeight, FontWeight.w600);
+
+    const BannerStyle own = BannerStyle(
+      textStyle: TextStyle(fontFamily: 'Own'),
+    );
+    expect((await styleOf(words.message, own)).fontFamily, 'Own');
   });
 
   testWidgets('taps pass through where there is no banner', (tester) async {
