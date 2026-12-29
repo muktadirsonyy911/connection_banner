@@ -1,10 +1,10 @@
 {
   "formatVersion": "1.1",
   "component": {
-    "url": "../../connection-banner-core/0.1.0/connection-banner-core-0.1.0.module",
+    "url": "../../connection-banner-core/0.1.1/connection-banner-core-0.1.1.module",
     "group": "io.github.muktadirsonyy911",
     "module": "connection-banner-core",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -36,7 +36,7 @@
       "files": [
         {
           "name": "core.aar",
-          "url": "connection-banner-core-android-0.1.0.aar",
+          "url": "connection-banner-core-android-0.1.1.aar",
           "size": 47254,
           "sha512": "4f09fa280f9d8e1c5cfcb255f587624fa536602ab517b8922e299440ef2ce2b93874d67fcd4fe1bc12f2fad6575f83c0e4a65f782e8550868cf02e295454fd6b",
           "sha256": "aaead3850eef2063e0324c76a891395cafebb7819e514d3be6a4819c4b649e19",
@@ -66,7 +66,7 @@
       "files": [
         {
           "name": "core.aar",
-          "url": "connection-banner-core-android-0.1.0.aar",
+          "url": "connection-banner-core-android-0.1.1.aar",
           "size": 47254,
           "sha512": "4f09fa280f9d8e1c5cfcb255f587624fa536602ab517b8922e299440ef2ce2b93874d67fcd4fe1bc12f2fad6575f83c0e4a65f782e8550868cf02e295454fd6b",
           "sha256": "aaead3850eef2063e0324c76a891395cafebb7819e514d3be6a4819c4b649e19",
@@ -88,8 +88,8 @@
       },
       "files": [
         {
-          "name": "core-android-0.1.0-sources.jar",
-          "url": "connection-banner-core-android-0.1.0-sources.jar",
+          "name": "core-android-0.1.1-sources.jar",
+          "url": "connection-banner-core-android-0.1.1-sources.jar",
           "size": 13383,
           "sha512": "ff2ec3805b254fa3711c18d7adb35efc40a5ec610531aa24e5a57050637a4bc3d5aada4edd0c6f5191bf050c1fe4b5ecc1cd6280dddada6ab83482fc460f4f5e",
           "sha256": "4a76620d5660deb5b58dab076b964eb144bb183d4003ae0711319bcab40dc391",

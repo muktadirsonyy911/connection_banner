@@ -1,6 +1,6 @@
 {
   "name": "react-native-connection-banner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tells apart offline, slow, server down and Wi-Fi sign-in, shows a banner for it, and retries failed screens when the app is back online.",
   "license": "MIT",
   "repository": {

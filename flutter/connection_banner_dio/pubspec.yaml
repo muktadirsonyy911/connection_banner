@@ -1,6 +1,6 @@
 name: connection_banner_dio
 description: Dio interceptor for connection_banner. Tells the banner what each API call saw, so it reacts at once.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/muktadirsonyy911/connection_banner
 
 environment:
@@ -8,7 +8,7 @@ environment:
   flutter: '>=3.35.0'
 
 dependencies:
-  connection_banner: ^0.1.0
+  connection_banner: ^0.1.1
   dio: ^5.4.0
   flutter:
     sdk: flutter
