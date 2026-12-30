@@ -15,6 +15,10 @@ export interface Spec extends TurboModule {
   reportServerAnswered(tookMs: number): void;
   /** Height of the status bar or notch over the app's content. */
   getTopInset(): Promise<number>;
+  /** Height of the navigation bar or home indicator over the app's content. */
+  getBottomInset(): Promise<number>;
+  /** Android: height of the open keyboard over the app's content. iOS: 0. */
+  getKeyboardInset(): Promise<number>;
   readonly onState: CodegenTypes.EventEmitter<NativeState>;
 }
 

@@ -127,4 +127,7 @@ watchAxios(axiosInstance);
 - শিরোনাম এক লাইনে আর বার্তা সর্বোচ্চ দুই লাইনে দেখায়। Font ও style বদলাতে Flutter-এ `textStyle`, `titleStyle`,
   `messageStyle`; React Native-এ `titleStyle`, `messageStyle`; iOS-এ `titleFont`, `messageFont`; Android-এ
   `typeface`, `titleTextAppearance`, `messageTextAppearance`।
+- ব্যানার থাকে উপরে। নিচে নিতে `position`-এ `bottom` দিন: Flutter ও iOS-এ `BannerStyle`-এ, React Native-এ
+  `bannerStyle`-এ, Compose-এ `ConnectionBannerHost`-এ, Android-এ `BannerStyle`-এ `BannerPosition.BOTTOM`। অ্যাপের নিচে মেনু থাকলে
+  তার উচ্চতা `bottomOffset`-এ দিন (Android-এ `bottomOffsetDp`), তাহলে ব্যানার মেনুর উপরে বসবে। Keyboard খুললে ব্যানার তার উপরে ওঠে।
 - তৈরি লেখা বাংলা ও ইংরেজিতে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।

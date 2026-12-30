@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
+  Dimensions,
   Image,
+  Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -43,8 +46,8 @@ export interface ConnectionBannerProviderProps {
 }
 
 /**
- * Watches the connection and slides a banner in over the top of the app. Put
- * it around the whole app. A React Native `Modal` is its own window, so it
+ * Watches the connection and slides a banner in over the app, at the top or the
+ * bottom. Put it around the whole app. A React Native `Modal` is its own window, so it
  * covers the banner.
  */
 export function ConnectionBannerProvider({
@@ -74,7 +77,12 @@ function BannerSlot({
   bannerStyle: BannerStyle;
 }) {
   const { banner } = useConnection();
-  const topInset = useTopInset();
+  const atBottom = bannerStyle.position === 'bottom';
+  const inset = useInset(atBottom);
+  const keyboard = useKeyboard(atBottom);
+  const offset = bannerStyle.bottomOffset ?? 0;
+  // How far above the bottom of the screen the banner sits.
+  const lift = atBottom ? Math.max(keyboard, offset > 0 ? offset + inset : 0) : 0;
   // Kept while it slides out.
   const [shown, setShown] = useState<BannerType | null>(banner);
   const [height, setHeight] = useState(0);
@@ -102,29 +110,46 @@ function BannerSlot({
   if (!shown) return null;
   const translateY = slide.interpolate({
     inputRange: [0, 1],
-    outputRange: [-(height || 1000), 0],
+    outputRange: [(height || 1000) * (atBottom ? 1 : -1), 0],
   });
   return (
-    <Animated.View
-      style={[styles.slot, { transform: [{ translateY }] }]}
-      onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+    <View
+      pointerEvents="box-none"
+      style={[
+        styles.slot,
+        atBottom ? { bottom: lift } : styles.top,
+        // Slides out from behind the app's bottom bar, not over it.
+        lift > 0 && styles.clip,
+      ]}
     >
-      {renderBanner ? (
-        renderBanner(shown)
-      ) : (
-        <Banner type={shown} topInset={topInset} bannerStyle={bannerStyle} />
-      )}
-    </Animated.View>
+      <Animated.View
+        style={{ transform: [{ translateY }] }}
+        onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
+      >
+        {renderBanner ? (
+          renderBanner(shown)
+        ) : (
+          <Banner
+            type={shown}
+            topInset={atBottom ? 0 : inset}
+            bottomInset={atBottom && lift === 0 ? inset : 0}
+            bannerStyle={bannerStyle}
+          />
+        )}
+      </Animated.View>
+    </View>
   );
 }
 
 function Banner({
   type,
   topInset,
+  bottomInset,
   bannerStyle,
 }: {
   type: BannerType;
   topInset: number;
+  bottomInset: number;
   bannerStyle: BannerStyle;
 }) {
   const words = wordsFor(bannerStyle.language);
@@ -139,6 +164,7 @@ function Banner({
         {
           backgroundColor: own(bannerStyle.colors, type) ?? COLORS[type],
           paddingTop: topInset + 4,
+          paddingBottom: bottomInset + 4,
         },
       ]}
     >
@@ -191,32 +217,70 @@ function Banner({
   );
 }
 
-/** The status bar or notch over the content; asked again when the phone turns. */
-function useTopInset(): number {
+/** The system's bar or notch over that edge of the content; asked again when the phone turns. */
+function useInset(atBottom: boolean): number {
   const { width, height } = useWindowDimensions();
   const [inset, setInset] = useState(0);
   useEffect(() => {
     let current = true;
-    Native?.getTopInset().then(
+    (atBottom ? Native?.getBottomInset() : Native?.getTopInset())?.then(
       (value) => current && setInset(value),
       () => {},
     );
     return () => {
       current = false;
     };
-  }, [width, height]);
+  }, [atBottom, width, height]);
   return inset;
+}
+
+/** How much of the content's bottom the open keyboard covers. */
+function useKeyboard(enabled: boolean): number {
+  const [covered, setCovered] = useState(0);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    if (Platform.OS === 'ios') {
+      const change = Keyboard.addListener('keyboardWillChangeFrame', (event) =>
+        setCovered(
+          Math.max(0, Dimensions.get('screen').height - event.endCoordinates.screenY),
+        ),
+      );
+      return () => {
+        change.remove();
+        setCovered(0);
+      };
+    }
+    // Android may make the window smaller instead, so ask what is still covered.
+    let current = true;
+    const ask = () => {
+      Native?.getKeyboardInset().then(
+        (value) => current && setCovered(value),
+        () => {},
+      );
+    };
+    ask();
+    const show = Keyboard.addListener('keyboardDidShow', ask);
+    const hide = Keyboard.addListener('keyboardDidHide', ask);
+    return () => {
+      current = false;
+      show.remove();
+      hide.remove();
+      setCovered(0);
+    };
+  }, [enabled]);
+  return covered;
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  slot: { position: 'absolute', top: 0, left: 0, right: 0, elevation: 6, zIndex: 1000 },
+  slot: { position: 'absolute', left: 0, right: 0, elevation: 6, zIndex: 1000 },
+  top: { top: 0 },
+  clip: { overflow: 'hidden' },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingStart: 16,
     paddingEnd: 4,
-    paddingBottom: 4,
     minHeight: 56,
   },
   iconCircle: {

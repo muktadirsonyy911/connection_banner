@@ -15,12 +15,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
@@ -37,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -49,8 +55,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.muktadirsonyy911.connectionbanner.BannerPosition
 import io.github.muktadirsonyy911.connectionbanner.ConnectionBanner
 import io.github.muktadirsonyy911.connectionbanner.closeIconRes
 import io.github.muktadirsonyy911.connectionbanner.core.BannerColors
@@ -93,12 +101,16 @@ public fun OnReconnect(
 }
 
 /**
- * Shows the banner over the top of [content]. For apps that start the monitor with
+ * Shows the banner over [content]. For apps that start the monitor with
  * [ConnectionBanner.startMonitor]; with [ConnectionBanner.install] every activity has a banner
  * already, Compose ones too.
  *
  * [fontFamily] sets the font of all the text. [titleStyle] (also for "Retry") and [messageStyle]
  * are merged over the built-in look.
+ *
+ * A banner at the bottom moves above the keyboard while that is open. [bottomOffset] keeps it above
+ * the app's own bottom bar: the height of that bar, without the phone's navigation bar. 80.dp for a
+ * Material 3 `NavigationBar`.
  */
 @Composable
 public fun ConnectionBannerHost(
@@ -110,25 +122,37 @@ public fun ConnectionBannerHost(
     dismissible: Boolean = true,
     titleStyle: TextStyle = TextStyle.Default,
     messageStyle: TextStyle = TextStyle.Default,
+    position: BannerPosition = BannerPosition.TOP,
+    bottomOffset: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     val state by rememberConnectionState(monitor)
     val language = LocalConfiguration.current.locales[0].language
     val words = texts ?: remember(language) { BannerTexts.forLanguage(language) }
+    val atBottom = position == BannerPosition.BOTTOM
+    val edge = if (atBottom) 1 else -1
     Box(modifier) {
         content()
         AnimatedContent(
             targetState = state.banner,
-            modifier = Modifier.align(Alignment.TopCenter),
+            modifier = if (atBottom) {
+                Modifier.align(Alignment.BottomCenter)
+                    .windowInsetsPadding(liftInsets(bottomOffset))
+                    .clipToBounds()
+            } else {
+                Modifier.align(Alignment.TopCenter)
+            },
+            contentAlignment = if (atBottom) Alignment.BottomCenter else Alignment.TopCenter,
             transitionSpec = {
-                slideInVertically(tween(300)) { -it } togetherWith
-                    slideOutVertically(tween(300)) { -it }
+                slideInVertically(tween(300)) { it * edge } togetherWith
+                    slideOutVertically(tween(300)) { it * edge }
             },
             label = "connection banner",
         ) { type ->
             if (type != null) {
                 Banner(
                     type = type,
+                    atBottom = atBottom,
                     texts = words,
                     color = Color(colors.of(type)),
                     titleStyle = TextStyle(
@@ -154,9 +178,19 @@ public fun ConnectionBannerHost(
     }
 }
 
+/** What a banner at the bottom stays above: the keyboard, and the app's bar if it has an offset. */
+@Composable
+private fun liftInsets(offset: Dp): WindowInsets {
+    if (offset <= 0.dp) return WindowInsets.ime.only(WindowInsetsSides.Bottom)
+    val bar = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+        .add(WindowInsets(bottom = offset))
+    return WindowInsets.ime.union(bar).only(WindowInsetsSides.Bottom)
+}
+
 @Composable
 private fun Banner(
     type: BannerType,
+    atBottom: Boolean,
     texts: BannerTexts,
     color: Color,
     titleStyle: TextStyle,
@@ -171,7 +205,10 @@ private fun Banner(
             // Taps must not reach the screen underneath.
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
             .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Horizontal +
+                        if (atBottom) WindowInsetsSides.Bottom else WindowInsetsSides.Top,
+                ),
             )
             .padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },

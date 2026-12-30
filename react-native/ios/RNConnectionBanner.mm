@@ -53,6 +53,19 @@ RCT_EXPORT_MODULE(ConnectionBanner)
   });
 }
 
+- (void)getBottomInset:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    resolve(@(RCTKeyWindow().safeAreaInsets.bottom));
+  });
+}
+
+// The JavaScript side reads it from React Native's keyboard events.
+- (void)getKeyboardInset:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  resolve(@0);
+}
+
 - (void)invalidate
 {
   // Stopping clears the listeners, which hold this module.

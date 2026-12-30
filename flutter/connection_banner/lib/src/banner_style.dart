@@ -4,7 +4,10 @@ import 'model.dart';
 
 typedef BannerText = ({String title, String message});
 
-/// The banner's look and words.
+/// The edge of the screen the banner sits at.
+enum BannerPosition { top, bottom }
+
+/// The banner's look, place and words.
 @immutable
 class BannerStyle {
   const BannerStyle({
@@ -17,7 +20,9 @@ class BannerStyle {
     this.titleStyle = const TextStyle(),
     this.messageStyle = const TextStyle(),
     this.dismissible = true,
-  });
+    this.position = BannerPosition.top,
+    this.bottomOffset = 0,
+  }) : assert(bottomOffset >= 0);
 
   /// Replaces the words of some banners.
   final Map<BannerKind, BannerText> texts;
@@ -42,6 +47,14 @@ class BannerStyle {
 
   /// Whether the user may close the banner.
   final bool dismissible;
+
+  /// At the bottom, the banner moves above the keyboard while that is open.
+  final BannerPosition position;
+
+  /// Keeps a [BannerPosition.bottom] banner above the app's own bottom bar: the
+  /// height of that bar, without the phone's navigation bar or home indicator.
+  /// 80 for a Material 3 `NavigationBar`.
+  final double bottomOffset;
 
   BannerText textOf(BannerKind kind, String language) =>
       texts[kind] ?? texts[_fallback(kind)] ?? _words(language).texts[kind]!;

@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { Text } from 'react-native';
+import { Dimensions, Keyboard, StyleSheet, Text } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 const mockNative = {
@@ -15,6 +15,8 @@ const mockNative = {
   reportNetworkFailure: jest.fn(),
   reportServerAnswered: jest.fn(),
   getTopInset: jest.fn(() => Promise.resolve(24)),
+  getBottomInset: jest.fn(() => Promise.resolve(34)),
+  getKeyboardInset: jest.fn(() => Promise.resolve(0)),
 };
 jest.mock('../NativeConnectionBanner', () => ({
   __esModule: true,
@@ -118,6 +120,59 @@ test('provider shows the state and its banner', async () => {
   expect(onReconnect).toHaveBeenCalledTimes(1);
   await act(async () => tree.unmount());
   jest.useRealTimers();
+});
+
+test('sits at the top or the bottom, clear of bars and keyboard', async () => {
+  let onKeyboard: (event: object) => void = () => {};
+  const listen = jest
+    .spyOn(Keyboard, 'addListener')
+    .mockImplementation(((_: string, listener: typeof onKeyboard) => {
+      onKeyboard = listener;
+      return { remove() {} };
+    }) as never);
+  const [title] = spec.texts.en.offline;
+  const place = async (bannerStyle: object, keyboard = 0) => {
+    let tree!: ReactTestRenderer;
+    await act(async () => {
+      tree = create(
+        <ConnectionBannerProvider bannerStyle={{ language: 'en', ...bannerStyle }}>
+          <Text>App</Text>
+        </ConnectionBannerProvider>,
+      );
+    });
+    await act(async () =>
+      mockNative.emit({ status: 'disconnected', banner: 'offline', reconnectCount: 0 }),
+    );
+    if (keyboard) {
+      const screenY = Dimensions.get('screen').height - keyboard;
+      await act(async () => onKeyboard({ endCoordinates: { screenY } }));
+    }
+    const styles: any = {};
+    let node: any = tree.root
+      .findAllByType(Text)
+      .find((n) => n.props.children === title);
+    for (; node; node = node.parent) {
+      const style = StyleSheet.flatten(node.props.style) ?? {};
+      if (style.backgroundColor && style.paddingTop) {
+        styles.paddingTop = style.paddingTop;
+        styles.paddingBottom = style.paddingBottom;
+      }
+      if (style.position === 'absolute') {
+        styles.top = style.top;
+        styles.bottom = style.bottom;
+      }
+    }
+    await act(async () => tree.unmount());
+    return styles;
+  };
+  const position = 'bottom';
+  expect(await place({})).toEqual({ top: 0, paddingTop: 28, paddingBottom: 4 });
+  expect(await place({ position })).toEqual({ bottom: 0, paddingTop: 4, paddingBottom: 38 });
+  const raised = { position, bottomOffset: 49 };
+  expect(await place(raised)).toEqual({ bottom: 83, paddingTop: 4, paddingBottom: 4 });
+  expect(await place({ position }, 300)).toEqual({ bottom: 300, paddingTop: 4, paddingBottom: 4 });
+  expect(await place(raised, 300)).toEqual({ bottom: 300, paddingTop: 4, paddingBottom: 4 });
+  listen.mockRestore();
 });
 
 test('watchFetch reports answers and failures, not aborts', async () => {

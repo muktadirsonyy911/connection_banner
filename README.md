@@ -167,6 +167,19 @@ The title takes one line and the message up to two. To change their font and sty
 | Flutter | `textStyle` | `titleStyle` | `messageStyle` |
 | React Native (`bannerStyle`) | | `titleStyle` | `messageStyle` |
 
+The banner sits at the top. To move it to the bottom, set `position`. If the app has its own bottom
+bar, set the bar's height too, without the phone's navigation bar or home indicator:
+
+| Platform | Position | Height of the app's bar |
+|---|---|---|
+| Android | `BannerStyle.position = BannerPosition.BOTTOM` | `bottomOffsetDp = 80` |
+| Compose (`ConnectionBannerHost`) | `position = BannerPosition.BOTTOM` | `bottomOffset = 80.dp` |
+| iOS | `BannerStyle.position = .bottom` | `bottomOffset = 49` |
+| Flutter | `BannerStyle(position: BannerPosition.bottom)` | `bottomOffset: 80` |
+| React Native (`bannerStyle`) | `position: 'bottom'` | `bottomOffset: 49` |
+
+At the bottom it moves above the keyboard while that is open.
+
 **Give the interceptors only to clients that call your own server.** Another site being down says
 nothing about yours.
 

@@ -12,7 +12,7 @@ import Foundation
 public final class ConnectionCenter: ObservableObject {
     public nonisolated static let shared = ConnectionCenter()
 
-    @Published public private(set) var state = ConnectionState()
+    @Published public internal(set) var state = ConnectionState()
 
     private var monitor: ConnectionCore.ConnectionMonitor?
     private var overlay: BannerOverlay?

@@ -135,6 +135,17 @@ The title takes one line and the message up to two, so keep your own words short
 Your words and colour for `offline` also serve every other reason for no internet, until you set
 their own. To draw your own banner, pass `bannerBuilder: (context, kind) => ...`.
 
+**Move it to the bottom**, above the app's own bottom bar if it has one:
+
+```dart
+style: const BannerStyle(
+  position: BannerPosition.bottom,
+  bottomOffset: 80, // the height of a Material 3 NavigationBar; leave it out without a bar
+)
+```
+
+At the bottom it moves above the keyboard while that is open.
+
 **Change the times, limits and check addresses** with `config`, in place of `serverUrl`:
 
 ```dart

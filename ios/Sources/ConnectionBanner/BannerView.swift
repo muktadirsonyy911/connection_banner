@@ -1,7 +1,10 @@
 import ConnectionCore
 import SwiftUI
 
-/// The banner's look and words.
+/// The edge of the screen the banner sits at.
+public enum BannerPosition: Sendable { case top, bottom }
+
+/// The banner's look, place and words.
 public struct BannerStyle {
     /// Replaces the words of some banners.
     public var texts: [BannerKind: (title: String, message: String)] = [:]
@@ -15,8 +18,15 @@ public struct BannerStyle {
     public var messageFont: Font = .caption
     /// Whether the user may close the banner.
     public var dismissible = true
+    /// At the bottom, the banner moves above the keyboard while that is open.
+    public var position = BannerPosition.top
+    /// Keeps a `.bottom` banner above the app's own bottom bar: the height of that bar, without
+    /// the home indicator. 49 for a tab bar.
+    public var bottomOffset: CGFloat = 0
 
     public init() {}
+
+    var alignment: Alignment { position == .top ? .top : .bottom }
 
     private var builtIn: ConnectionCore.BannerTexts {
         ConnectionCore.BannerTexts.companion.forLanguage(
@@ -44,14 +54,14 @@ public struct BannerStyle {
 }
 
 public extension View {
-    /// Watches the connection and slides the banner in over the top of this view. Put it on the
+    /// Watches the connection and slides the banner in over this view. Put it on the
     /// app's root view. A sheet covers it; `ConnectionCenter.showOverlay()` stays above sheets.
     func connectionBanner(
         serverURL: String?,
         options: ConnectionOptions = .init(),
         style: BannerStyle = .init()
     ) -> some View {
-        overlay(alignment: .top) { BannerSlot(center: .shared, style: style) }
+        overlay(alignment: style.alignment) { BannerSlot(center: .shared, style: style) }
             .task { ConnectionCenter.shared.start(serverURL: serverURL, options: options) }
     }
 
@@ -79,9 +89,16 @@ private struct ReconnectModifier: ViewModifier {
 struct BannerSlot: View {
     @ObservedObject var center: ConnectionCenter
     let style: BannerStyle
+    var onFrame: (CGRect) -> Void = { _ in }
+    @State private var keyboard: CGFloat = 0
+
+    /// The safe area moves the banner above the keyboard; the app's bar is behind that then.
+    private var lift: CGFloat {
+        style.position == .top ? 0 : max(0, style.bottomOffset - keyboard)
+    }
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack(alignment: style.alignment) {
             if let kind = center.state.banner {
                 BannerView(
                     kind: kind,
@@ -90,10 +107,24 @@ struct BannerSlot: View {
                     onDismiss: center.dismissBanner
                 )
                 .id(kind)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(.move(edge: style.position == .top ? .top : .bottom).combined(with: .opacity))
             }
         }
         .animation(.easeOut(duration: 0.3), value: center.state.banner)
+        .background(GeometryReader { proxy in
+            Color.clear
+                .onAppear { onFrame(proxy.frame(in: .global)) }
+                .onChange(of: proxy.frame(in: .global)) { onFrame($0) }
+        })
+        .padding(.bottom, lift)
+        .onReceive(NotificationCenter.default.publisher(
+            for: UIResponder.keyboardWillChangeFrameNotification
+        )) { note in
+            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+            else { return }
+            let screen = (note.object as? UIScreen ?? .main).bounds
+            withAnimation(.easeOut(duration: 0.25)) { keyboard = max(0, screen.maxY - frame.minY) }
+        }
     }
 }
 
@@ -144,7 +175,10 @@ struct BannerView: View {
         .padding(.trailing, 4)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
-        .background(style.color(for: kind).ignoresSafeArea(edges: [.top, .horizontal]))
+        .background(style.color(for: kind).ignoresSafeArea(
+            .container,
+            edges: [style.position == .top ? .top : .bottom, .horizontal]
+        ))
         .onAppear {
             UIAccessibility.post(
                 notification: .announcement,

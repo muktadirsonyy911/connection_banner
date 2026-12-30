@@ -116,6 +116,67 @@ void main() {
     expect(find.text('No internet connection'), findsNothing);
   });
 
+  testWidgets('sits at the top or the bottom, clear of bars and keyboard', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 40, bottom: 30);
+    tester.view.viewPadding = const FakeViewPadding(top: 40, bottom: 30);
+    addTearDown(tester.view.reset);
+    final Finder retry = find.text('Retry');
+    // The coloured box, and the words in it.
+    Future<(Rect, Rect)> place(BannerStyle style) async {
+      await tester.pumpWidget(_app(style: style));
+      monitor.debugSet(_offline);
+      await tester.pumpAndSettle();
+      final Finder box = find.ancestor(
+        of: retry,
+        matching: find.byType(ColoredBox),
+      );
+      return (tester.getRect(box.first), tester.getRect(retry));
+    }
+
+    var (box, words) = await place(const BannerStyle());
+    expect(box.top, 0);
+    expect(words.top, greaterThan(40));
+
+    const BannerStyle bottom = BannerStyle(position: BannerPosition.bottom);
+    (box, words) = await place(bottom);
+    expect(box.bottom, 800);
+    expect(words.bottom, lessThan(770));
+    final double height = box.height;
+
+    const BannerStyle raised = BannerStyle(
+      position: BannerPosition.bottom,
+      bottomOffset: 80,
+    );
+    (box, _) = await place(raised);
+    expect(box.bottom, 800 - 80 - 30);
+    expect(box.height, height - 30);
+
+    // The keyboard covers the app's bar and the phone's.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.view.padding = const FakeViewPadding(top: 40);
+    for (final BannerStyle style in [bottom, raised]) {
+      (box, _) = await place(style);
+      expect(box.bottom, 500);
+      expect(box.height, height - 30);
+    }
+  });
+
+  testWidgets('slides in from the bottom edge', (tester) async {
+    await tester.pumpWidget(
+      _app(style: const BannerStyle(position: BannerPosition.bottom)),
+    );
+    monitor.debugSet(_offline);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final double early = tester.getTopLeft(find.text('Retry')).dy;
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Retry')).dy, lessThan(early));
+  });
+
   testWidgets('Bangla, on a narrow phone with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;

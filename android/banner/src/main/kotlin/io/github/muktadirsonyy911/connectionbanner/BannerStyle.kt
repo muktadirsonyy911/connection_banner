@@ -5,7 +5,10 @@ import io.github.muktadirsonyy911.connectionbanner.core.BannerColors
 import io.github.muktadirsonyy911.connectionbanner.core.BannerTexts
 import io.github.muktadirsonyy911.connectionbanner.core.BannerType
 
-/** The banner's look and words. */
+/** The edge of the screen the banner sits at. */
+public enum class BannerPosition { TOP, BOTTOM }
+
+/** The banner's look, place and words. */
 public class BannerStyle {
     /** Null follows the phone's language: Bangla or English. */
     public var texts: BannerTexts? = null
@@ -23,6 +26,15 @@ public class BannerStyle {
 
     /** Whether the user may close the banner. */
     public var dismissible: Boolean = true
+
+    /** At the bottom, the banner moves above the keyboard while that is open. */
+    public var position: BannerPosition = BannerPosition.TOP
+
+    /**
+     * Keeps a [BannerPosition.BOTTOM] banner above the app's own bottom bar: the height of that
+     * bar in dp, without the phone's navigation bar. 80 for a Material 3 navigation bar.
+     */
+    public var bottomOffsetDp: Int = 0
 }
 
 /** The drawable for this banner, drawn in white. */

@@ -2,7 +2,7 @@
 library;
 
 export 'src/banner.dart' show ConnectionBanner, ConnectionBannerBuilder;
-export 'src/banner_style.dart' show BannerStyle, BannerText;
+export 'src/banner_style.dart' show BannerPosition, BannerStyle, BannerText;
 export 'src/http_client.dart' show WatchedHttpClient;
 export 'src/model.dart';
 export 'src/monitor.dart' show ConnectionMonitor;

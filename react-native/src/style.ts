@@ -21,6 +21,17 @@ export interface BannerStyle {
   messageStyle?: TextStyle;
   /** Whether the user may close the banner. Default true. */
   dismissible?: boolean;
+  /**
+   * The edge of the screen the banner sits at. Default "top". At the bottom it
+   * moves above the keyboard while that is open.
+   */
+  position?: 'top' | 'bottom';
+  /**
+   * Keeps a banner at the bottom above the app's own bottom bar: the height of
+   * that bar, without the phone's navigation bar or home indicator. 49 for the
+   * tab bar of React Navigation.
+   */
+  bottomOffset?: number;
 }
 
 interface Words {

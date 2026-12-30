@@ -82,7 +82,7 @@ private class BannerAttacher(
             FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP,
+                if (style.position == BannerPosition.BOTTOM) Gravity.BOTTOM else Gravity.TOP,
             ),
         )
     }

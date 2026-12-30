@@ -1,8 +1,12 @@
 package io.github.muktadirsonyy911.connectionbanner
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
@@ -33,6 +37,10 @@ public class ConnectionBannerView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
     public var style: BannerStyle = BannerStyle()
+        set(value) {
+            field = value
+            requestApplyInsets()
+        }
 
     /** What to show the state of; null shows nothing. */
     public var monitor: ConnectionMonitor? = null
@@ -107,38 +115,98 @@ public class ConnectionBannerView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
-    /** Keeps the words below the status bar and any notch, with the colour behind them. */
+    /** Keeps the words clear of the system's bars and any notch, with the colour behind them. */
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        val left: Int
+        val top: Int
+        val right: Int
+        val bar: Int
+        val keyboard: Int
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bars = insets.getInsets(
                 WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout(),
             )
-            setPadding(bars.left, bars.top, bars.right, 0)
+            left = bars.left
+            top = bars.top
+            right = bars.right
+            bar = insets.getInsets(
+                WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout(),
+            ).bottom
+            keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
         } else {
             @Suppress("DEPRECATION")
-            setPadding(
-                insets.systemWindowInsetLeft,
-                insets.systemWindowInsetTop,
-                insets.systemWindowInsetRight,
-                0,
-            )
+            run {
+                left = insets.systemWindowInsetLeft
+                top = insets.systemWindowInsetTop
+                right = insets.systemWindowInsetRight
+                bar = minOf(insets.systemWindowInsetBottom, insets.stableInsetBottom)
+                // The bottom inset covers the bar, or the keyboard while that is open.
+                keyboard = if (insets.systemWindowInsetBottom > bar) {
+                    insets.systemWindowInsetBottom
+                } else {
+                    0
+                }
+            }
+        }
+        if (atBottom) {
+            val offset = dp(style.bottomOffsetDp)
+            setLift(maxOf(keyboard, if (offset > 0) offset + bar else 0))
+            setPadding(left, 0, right, if (lift > 0) 0 else bar)
+        } else {
+            setLift(0)
+            setPadding(left, top, right, 0)
         }
         return insets
+    }
+
+    private val atBottom get() = style.position == BannerPosition.BOTTOM
+
+    /** How far above the bottom of the screen the banner sits. */
+    private var lift = 0
+
+    private fun setLift(value: Int) {
+        if (value == lift) return
+        lift = value
+        if (shown != null && visibility == VISIBLE) {
+            animator?.cancel()
+            moveTo(0f)
+        }
+    }
+
+    /** Puts the banner [out] pixels past its edge. A lifted one slides behind the app's bar. */
+    private fun moveTo(out: Float) {
+        translationY = if (atBottom) out - lift else -out
+        clipBounds = if (lift > 0 && out > 0) Rect(0, 0, width, height - out.toInt()) else null
+    }
+
+    private var animator: ValueAnimator? = null
+
+    private fun slide(from: Float, to: Float) {
+        animator = ValueAnimator.ofFloat(from, to).apply {
+            duration = ANIMATION_MS
+            interpolator = DecelerateInterpolator(2f)
+            addUpdateListener { moveTo(it.animatedValue as Float) }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (shown == null) visibility = GONE
+                }
+            })
+            start()
+        }
     }
 
     private fun show(type: BannerType?) {
         if (type == shown) return
         val wasShown = shown != null
         shown = type
-        animate().cancel()
+        animator?.cancel()
         if (type == null) {
-            animate().translationY(-height.toFloat()).setDuration(ANIMATION_MS)
-                .withEndAction { visibility = GONE }.start()
+            slide(0f, height.toFloat())
             return
         }
         fill(type)
         if (wasShown) {
-            translationY = 0f
+            moveTo(0f)
             return
         }
         visibility = INVISIBLE
@@ -146,9 +214,8 @@ public class ConnectionBannerView @JvmOverloads constructor(
         post {
             if (shown == null) return@post
             visibility = VISIBLE
-            translationY = -height.toFloat()
-            animate().translationY(0f).setDuration(ANIMATION_MS)
-                .setInterpolator(DecelerateInterpolator(2f)).start()
+            moveTo(height.toFloat())
+            slide(height.toFloat(), 0f)
         }
     }
 

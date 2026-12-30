@@ -89,6 +89,10 @@ Words, colours and text styles are in the provider's `bannerStyle`, times and li
 The title takes one line and the message up to two, so keep your own words short. To draw your own
 banner, pass `renderBanner`.
 
+To move the banner to the bottom, set `position: 'bottom'` in `bannerStyle`. If the app has a tab bar,
+add its height, without the home indicator: `bottomOffset: 49`. The banner moves above the keyboard
+while that is open.
+
 A React Native `Modal` covers the banner.
 
 Android, iOS and Flutter: https://github.com/muktadirsonyy911/connection_banner

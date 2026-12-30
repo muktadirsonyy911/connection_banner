@@ -1,4 +1,5 @@
 import ConnectionCore
+import SwiftUI
 import XCTest
 @testable import ConnectionBanner
 
@@ -52,6 +53,33 @@ final class ConnectionBannerTests: XCTestCase {
         XCTAssertEqual(style.text(for: .wifiNoInternet).title, "No net")
         style.texts[.wifiNoInternet] = ("Wi-Fi", "")
         XCTAssertEqual(style.text(for: .wifiNoInternet).title, "Wi-Fi")
+    }
+
+    /// Where the banner lies in a window, at each edge.
+    @MainActor
+    func testPosition() {
+        ConnectionCenter.shared.state = ConnectionState(status: .disconnected, banner: .offline)
+        defer { ConnectionCenter.shared.state = ConnectionState() }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        func place(_ position: BannerPosition, offset: CGFloat = 0) -> CGRect {
+            var style = BannerStyle()
+            style.position = position
+            style.bottomOffset = offset
+            var frame = CGRect.zero
+            window.rootViewController = UIHostingController(
+                rootView: BannerSlot(center: .shared, style: style) { frame = $0 }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style.alignment)
+            )
+            window.isHidden = false
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            return frame
+        }
+        let top = place(.top, offset: 49)
+        XCTAssertGreaterThan(top.height, 40)
+        XCTAssertEqual(top.minY, window.safeAreaInsets.top, accuracy: 1)
+        let safeBottom = window.bounds.maxY - window.safeAreaInsets.bottom
+        XCTAssertEqual(place(.bottom).maxY, safeBottom, accuracy: 1)
+        XCTAssertEqual(place(.bottom, offset: 49).maxY, safeBottom - 49, accuracy: 1)
     }
 
     func testEveryKindHasAnIcon() {

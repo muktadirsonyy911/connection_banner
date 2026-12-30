@@ -84,6 +84,40 @@ public class ConnectionBannerModule extends NativeConnectionBannerSpec {
     }
 
     @Override
+    public void getBottomInset(Promise promise) {
+        UiThreadUtil.runOnUiThread(() -> promise.resolve(bottomInset(false)));
+    }
+
+    @Override
+    public void getKeyboardInset(Promise promise) {
+        UiThreadUtil.runOnUiThread(() -> promise.resolve(bottomInset(true)));
+    }
+
+    /** What the navigation bar, or the open keyboard, covers of the content's bottom. */
+    private double bottomInset(boolean keyboard) {
+        Activity activity = getReactApplicationContext().getCurrentActivity();
+        View content = activity == null ? null : activity.findViewById(android.R.id.content);
+        WindowInsets insets = content == null ? null : content.getRootWindowInsets();
+        if (insets == null) return 0;
+        int covered;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            covered = insets.getInsets(keyboard
+                    ? WindowInsets.Type.ime()
+                    : WindowInsets.Type.navigationBars()
+                            | WindowInsets.Type.displayCutout()).bottom;
+        } else {
+            int all = insets.getSystemWindowInsetBottom();
+            int bar = Math.min(all, insets.getStableInsetBottom());
+            covered = keyboard ? (all > bar ? all : 0) : bar;
+        }
+        int[] position = new int[2];
+        content.getLocationInWindow(position);
+        int below = content.getRootView().getHeight() - position[1] - content.getHeight();
+        float density = activity.getResources().getDisplayMetrics().density;
+        return Math.max(0, covered - below) / density;
+    }
+
+    @Override
     public void invalidate() {
         stop();
         super.invalidate();

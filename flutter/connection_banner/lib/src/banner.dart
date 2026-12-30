@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'banner_icon.dart';
@@ -9,8 +11,8 @@ import 'monitor.dart';
 typedef ConnectionBannerBuilder =
     Widget Function(BuildContext context, BannerKind kind);
 
-/// Watches the connection for the whole app and slides a banner in over the
-/// top of every screen. One line in the app:
+/// Watches the connection for the whole app and slides a banner in over
+/// every screen, at the top or the bottom. One line in the app:
 ///
 /// ```dart
 /// MaterialApp(
@@ -65,41 +67,67 @@ class _ConnectionBannerState extends State<ConnectionBanner> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.topCenter,
-    children: [
-      Positioned.fill(child: widget.child),
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        child: ValueListenableBuilder<ConnectionInfo>(
-          valueListenable: ConnectionMonitor.instance,
-          builder: (context, info, _) => AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, animation) => SlideTransition(
-              position: Tween(begin: const Offset(0, -1), end: Offset.zero)
-                  .animate(
-                    CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutCubic,
-                    ),
-                  ),
-              child: child,
+  Widget build(BuildContext context) {
+    final bool atBottom = widget.style.position == BannerPosition.bottom;
+    final double lift = atBottom ? _lift(context) : 0;
+    final Alignment edge = atBottom
+        ? Alignment.bottomCenter
+        : Alignment.topCenter;
+    return Stack(
+      alignment: edge,
+      children: [
+        Positioned.fill(child: widget.child),
+        Positioned(
+          top: atBottom ? null : 0,
+          bottom: atBottom ? lift : null,
+          left: 0,
+          right: 0,
+          // Slides out from behind the app's bottom bar, not over it.
+          child: ClipRect(
+            clipBehavior: lift > 0 ? Clip.hardEdge : Clip.none,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: atBottom,
+              removeBottom: lift > 0,
+              child: _slot(edge),
             ),
-            child: switch (info.banner) {
-              null => const SizedBox(width: double.infinity),
-              final BannerKind kind => KeyedSubtree(
-                key: ValueKey<BannerKind>(kind),
-                child:
-                    widget.bannerBuilder?.call(context, kind) ??
-                    _Banner(kind: kind, style: widget.style),
-              ),
-            },
           ),
         ),
+      ],
+    );
+  }
+
+  /// How far above the bottom of the screen the banner sits.
+  double _lift(BuildContext context) {
+    final double offset = widget.style.bottomOffset;
+    return math.max(
+      MediaQuery.viewInsetsOf(context).bottom, // the keyboard
+      offset > 0 ? offset + MediaQuery.viewPaddingOf(context).bottom : 0,
+    );
+  }
+
+  Widget _slot(Alignment edge) => ValueListenableBuilder<ConnectionInfo>(
+    valueListenable: ConnectionMonitor.instance,
+    builder: (context, info, _) => AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: edge, children: [...previous, ?current]),
+      transitionBuilder: (child, animation) => SlideTransition(
+        position: Tween(begin: Offset(0, edge.y), end: Offset.zero).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+        ),
+        child: child,
       ),
-    ],
+      child: switch (info.banner) {
+        null => const SizedBox(width: double.infinity),
+        final BannerKind kind => KeyedSubtree(
+          key: ValueKey<BannerKind>(kind),
+          child:
+              widget.bannerBuilder?.call(context, kind) ??
+              _Banner(kind: kind, style: widget.style),
+        ),
+      },
+    ),
   );
 }
 
@@ -141,7 +169,8 @@ class _Banner extends StatelessWidget {
       child: ColoredBox(
         color: style.colorOf(kind),
         child: SafeArea(
-          bottom: false,
+          top: style.position == BannerPosition.top,
+          bottom: style.position == BannerPosition.bottom,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
             child: Row(

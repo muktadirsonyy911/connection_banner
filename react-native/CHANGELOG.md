@@ -7,6 +7,9 @@ New: the banner says why there is no internet: `mobile_no_internet`,
 The status is still `disconnected`. Your own words and colour for `offline` serve them all, until you
 set their own.
 
+New: `position` in `bannerStyle` puts the banner at the top or the bottom, and `bottomOffset` keeps it
+above the app's own bottom bar.
+
 New: `secondCheckUrl`. When your server doesn't answer, Cloudflare's connectivity check is now asked
 next to Google's, for networks where one is blocked. Null turns it off.
 

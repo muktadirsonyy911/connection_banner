@@ -52,16 +52,13 @@ final class BannerOverlay {
         let window = BannerWindow(windowScene: scene)
         window.windowLevel = .alert + 1
         window.backgroundColor = .clear
+        window.position = style.position
         window.rootViewController = BannerController(
             rootView: AnyView(
-                BannerSlot(center: center, style: style)
-                    .background(GeometryReader { proxy in
-                        Color.clear
-                            .onAppear { window.bannerBottom = proxy.frame(in: .global).maxY }
-                            .onChange(of: proxy.frame(in: .global).maxY) { window.bannerBottom = $0 }
-                    })
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            )
+                BannerSlot(center: center, style: style) { window.bannerFrame = $0 }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style.alignment)
+            ),
+            position: style.position
         )
         windows[key] = window
         return window
@@ -70,10 +67,15 @@ final class BannerOverlay {
 
 /// Takes touches on the banner only; the rest go to the app underneath.
 final class BannerWindow: UIWindow {
-    var bannerBottom: CGFloat = 0
+    /// Without the safe area under the status bar or over the home indicator.
+    var bannerFrame = CGRect.zero
+    var position = BannerPosition.top
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        point.y < bannerBottom && super.point(inside: point, with: event)
+        let onBanner = position == .top
+            ? point.y < bannerFrame.maxY
+            : point.y >= bannerFrame.minY && point.y < bannerFrame.maxY
+        return onBanner && super.point(inside: point, with: event)
     }
 
     // Never the key window: that would close the app's keyboard.
@@ -81,16 +83,50 @@ final class BannerWindow: UIWindow {
 }
 
 private final class BannerController: UIHostingController<AnyView> {
+    private let position: BannerPosition
+
+    init(rootView: AnyView, position: BannerPosition) {
+        self.position = position
+        super.init(rootView: rootView)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    /// White over a banner at the top; the app's own over one at the bottom.
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        guard position == .bottom else { return .lightContent }
+        return appScreen { $0.childForStatusBarStyle }?.preferredStatusBarStyle ?? .default
+    }
+
+    override var prefersStatusBarHidden: Bool {
+        guard position == .bottom else { return false }
+        return appScreen { $0.childForStatusBarHidden }?.prefersStatusBarHidden ?? false
+    }
+
+    private var appWindow: UIWindow? {
+        view.window?.windowScene?.windows.first { !($0 is BannerWindow) }
+    }
+
+    /// The app's view controller that decides on its status bar.
+    private func appScreen(_ child: (UIViewController) -> UIViewController?) -> UIViewController? {
+        var screen = appWindow?.rootViewController
+        while let next = screen?.presentedViewController.flatMap({
+            $0.modalPresentationStyle == .fullScreen || $0.modalPresentationCapturesStatusBarAppearance
+                ? $0 : nil
+        }) ?? screen.flatMap(child) {
+            screen = next
+        }
+        return screen
+    }
 
     /// Rotates only as far as the app itself does.
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        let appWindow = view.window?.windowScene?.windows.first { !($0 is BannerWindow) }
-        return appWindow?.rootViewController?.supportedInterfaceOrientations ?? .all
+        appWindow?.rootViewController?.supportedInterfaceOrientations ?? .all
     }
 }
