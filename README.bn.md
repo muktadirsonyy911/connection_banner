@@ -3,7 +3,11 @@
 সংযোগে কী সমস্যা, ব্যবহারকারীকে তা জানায়। সংযোগ ফিরলে যে স্ক্রিন লোড হয়নি, সেটা আবার লোড করে।
 Android (Kotlin ও Java), iOS, Flutter ও React Native-এর জন্য। [English](README.md)
 
-<img src="docs/banners.png" width="390" alt="দশটি ব্যানার">
+<img src="docs/demo.gif" width="720" alt="iPhone ও Android ফোনে একে একে দশটি ব্যানার">
+
+দশ রকম অবস্থা, প্রতিটির আলাদা বার্তা, iPhone ও Android-এ একই। [ভিডিও দেখুন](docs/demo.mp4)
+
+<sub>Flutter package দিয়ে iPhone simulator ও Android emulator-এ রেকর্ড করা। প্রতিটি অবস্থা demo অ্যাপ নিজে সেট করেছে।</sub>
 
 ## শুরু
 
@@ -19,6 +23,8 @@ Install করুন, তারপর নিজের সার্ভারে�
 এতেই কাজ শেষ, আলাদা কোনো permission দিতে হয় না। Airplane mode চালু করলেই ব্যানার দেখবেন। নিচের বাকি সব ঐচ্ছিক।
 
 ## কোন অবস্থার কী মানে
+
+<img src="docs/banners.png" width="390" alt="দশটি ব্যানার">
 
 | Status | ব্যানার | মানে |
 |---|---|---|

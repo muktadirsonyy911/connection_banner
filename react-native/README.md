@@ -2,7 +2,11 @@
 
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 
-<img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
+<img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/demo.gif" width="720" alt="An iPhone and an Android phone going through the ten banners, one after another">
+
+Ten situations, each with its own message, and the same on iPhone and Android. [Watch as a video](https://github.com/muktadirsonyy911/connection_banner/blob/main/docs/demo.mp4)
+
+<sub>Recorded with the Flutter package on an iPhone simulator and an Android emulator. The demo app sets each state itself.</sub>
 
 ## Start
 
@@ -31,6 +35,8 @@ That's all: no permissions to add and no native code to write. Build the app aga
 airplane mode to see the banner. It has native code, so Expo Go can't run it.
 
 ## What it tells apart
+
+<img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
 
 | Status | Banner | Meaning |
 |---|---|---|

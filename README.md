@@ -3,7 +3,11 @@
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 For Android (Kotlin and Java), iOS, Flutter and React Native. [বাংলা](README.bn.md)
 
-<img src="docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
+<img src="docs/demo.gif" width="720" alt="An iPhone and an Android phone going through the ten banners, one after another">
+
+Ten situations, each with its own message, and the same on iPhone and Android. [Watch as a video](docs/demo.mp4)
+
+<sub>Recorded with the Flutter package on an iPhone simulator and an Android emulator. The demo app sets each state itself.</sub>
 
 ## Start
 
@@ -20,6 +24,8 @@ That's all: there are no permissions to add. Turn on airplane mode to see the ba
 else below is optional.
 
 ## What it tells apart
+
+<img src="docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
 
 | Status | Banner | Meaning |
 |---|---|---|
