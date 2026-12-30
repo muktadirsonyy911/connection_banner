@@ -34,23 +34,55 @@ class _IconPainter extends CustomPainter {
         canvas.drawLine(Offset(x1, y1), Offset(x2, y2), pen);
     void dot(double x, double y) =>
         canvas.drawCircle(Offset(x, y), 1.2, Paint()..color = pen.color);
+    void arc(double radius) => canvas.drawArc(
+      Rect.fromCircle(center: const Offset(12, 20), radius: radius),
+      -math.pi * 0.75,
+      math.pi / 2,
+      false,
+      pen,
+    );
     void wifi() {
       dot(12, 19.5);
-      for (final double radius in const [5, 10, 15]) {
-        canvas.drawArc(
-          Rect.fromCircle(center: const Offset(12, 20), radius: radius),
-          -math.pi * 0.75,
-          math.pi / 2,
-          false,
-          pen,
-        );
-      }
+      const <double>[5, 10, 15].forEach(arc);
     }
 
     switch (kind) {
       case BannerKind.offline:
         wifi();
         line(3, 3, 21, 21);
+      case BannerKind.mobileNoInternet:
+        line(3, 20, 3, 17);
+        line(8, 20, 8, 13);
+        line(13, 20, 13, 9);
+        line(17, 4, 22, 9);
+        line(22, 4, 17, 9);
+      case BannerKind.wifiNoInternet:
+        arc(15);
+        line(12, 11, 12, 16);
+        dot(12, 20);
+      case BannerKind.vpnNoInternet:
+        canvas.drawPath(
+          Path()..addPolygon(const [
+            Offset(12, 3),
+            Offset(20, 6),
+            Offset(20, 12),
+            Offset(17, 18),
+            Offset(12, 21),
+            Offset(7, 18),
+            Offset(4, 12),
+            Offset(4, 6),
+          ], true),
+          pen,
+        );
+        line(12, 8, 12, 12);
+        dot(12, 16);
+      case BannerKind.appBlocked:
+        canvas.drawCircle(const Offset(12, 12), 9, pen);
+        line(5.6, 5.6, 18.4, 18.4);
+      case BannerKind.wrongClock:
+        canvas.drawCircle(const Offset(12, 12), 9, pen);
+        line(12, 7, 12, 12);
+        line(12, 12, 15.5, 14);
       case BannerKind.backOnline:
         wifi();
       case BannerKind.serverUnreachable:

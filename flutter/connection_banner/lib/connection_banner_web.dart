@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:math' as math;
 
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'package:web/web.dart' as web;
@@ -20,14 +21,15 @@ class ConnectionBannerWeb implements ConnectionSource {
   void start(ConnectionConfig config, void Function(ConnectionInfo) onInfo) {
     final ConnectionEngine engine = ConnectionEngine(
       config,
-      _BrowserPlatform(config.internetCheckUrl),
+      _BrowserPlatform({config.internetCheckUrl, ?config.secondCheckUrl}),
       onInfo,
     );
     _engine = engine;
     void on(web.EventTarget target, String event, void Function() action) =>
         target.addEventListener(event, ((web.Event _) => action()).toJS);
-    on(web.window, 'online', () => engine.networkChanged(hasNetwork: true));
-    on(web.window, 'offline', () => engine.networkChanged(hasNetwork: false));
+    // Browsers don't say which kind of network it is.
+    on(web.window, 'online', () => engine.networkChanged(NetworkType.other));
+    on(web.window, 'offline', () => engine.networkChanged(NetworkType.none));
     on(
       web.document,
       'visibilitychange',
@@ -51,13 +53,17 @@ class ConnectionBannerWeb implements ConnectionSource {
 }
 
 class _BrowserPlatform implements EnginePlatform {
-  _BrowserPlatform(this._internetCheckUrl);
+  _BrowserPlatform(this._internetCheckUrls);
 
-  final String _internetCheckUrl;
+  final Set<String> _internetCheckUrls;
+  final math.Random _random = math.Random();
   final Stopwatch _clock = Stopwatch()..start();
 
   @override
   int nowMs() => _clock.elapsedMilliseconds;
+
+  @override
+  double random() => _random.nextDouble();
 
   @override
   void Function() schedule(Duration delay, void Function() action) =>
@@ -89,7 +95,10 @@ class _BrowserPlatform implements EnginePlatform {
             ),
           )
           .toDart;
-      return (status: url == _internetCheckUrl ? 204 : 200, failure: null);
+      return (
+        status: _internetCheckUrls.contains(url) ? 204 : 200,
+        failure: null,
+      );
     } catch (_) {
       return (status: null, failure: ProbeFailure.none);
     } finally {

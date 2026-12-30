@@ -24,7 +24,23 @@ public enum class ConnectionStatus(public val wireName: String) {
 
 /** What the banner says. */
 public enum class BannerType(public val wireName: String, public val canRetry: Boolean) {
+    /** Joined to no network. */
     OFFLINE("offline", true),
+
+    /** Mobile data is on but leads nowhere: often no data left, or a weak signal. */
+    MOBILE_NO_INTERNET("mobile_no_internet", true),
+
+    /** Joined to a Wi-Fi network that has no internet itself. */
+    WIFI_NO_INTERNET("wifi_no_internet", true),
+
+    /** Connected through a VPN that leads nowhere. */
+    VPN_NO_INTERNET("vpn_no_internet", true),
+
+    /** The user or the system keeps this app off the network. */
+    APP_BLOCKED("app_blocked", true),
+
+    /** The phone's date or time is wrong, so no secure connection works. */
+    WRONG_CLOCK("wrong_clock", true),
     SERVER_UNREACHABLE("server_unreachable", true),
     CAPTIVE_PORTAL("captive_portal", true),
     SLOW("slow", false),

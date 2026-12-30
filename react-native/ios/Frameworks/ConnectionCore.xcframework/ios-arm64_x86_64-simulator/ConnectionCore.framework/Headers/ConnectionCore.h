@@ -156,11 +156,18 @@ __attribute__((swift_name("BannerColors")))
 /** The banner's colours, as 0xAARRGGBB. White text passes WCAG AA on each. */
 + (instancetype)new __attribute__((availability(swift, unavailable, message="use object initializers instead")));
 - (int32_t)ofType:(ConnectionCoreBannerType *)type __attribute__((swift_name("of(type:)")));
+@property ConnectionCoreInt * _Nullable appBlocked __attribute__((swift_name("appBlocked")));
 @property int32_t backOnline __attribute__((swift_name("backOnline")));
 @property int32_t captivePortal __attribute__((swift_name("captivePortal")));
+
+/** Null follows [offline]. */
+@property ConnectionCoreInt * _Nullable mobileNoInternet __attribute__((swift_name("mobileNoInternet")));
 @property int32_t offline __attribute__((swift_name("offline")));
 @property int32_t serverUnreachable __attribute__((swift_name("serverUnreachable")));
 @property int32_t slow __attribute__((swift_name("slow")));
+@property ConnectionCoreInt * _Nullable vpnNoInternet __attribute__((swift_name("vpnNoInternet")));
+@property ConnectionCoreInt * _Nullable wifiNoInternet __attribute__((swift_name("wifiNoInternet")));
+@property ConnectionCoreInt * _Nullable wrongClock __attribute__((swift_name("wrongClock")));
 @end
 
 
@@ -171,7 +178,10 @@ __attribute__((swift_name("BannerTexts")))
 @property (class, readonly, getter=companion) ConnectionCoreBannerTextsCompanion *companion __attribute__((swift_name("companion")));
 - (NSString *)messageType:(ConnectionCoreBannerType *)type __attribute__((swift_name("message(type:)")));
 
-/** Replaces the words of one banner; returns this, to chain. */
+/**
+ * Replaces the words of one banner; returns this, to chain. Your words for
+ * [BannerType.OFFLINE] also serve every other reason for no internet, until you set those.
+ */
 - (ConnectionCoreBannerTexts *)setType:(ConnectionCoreBannerType *)type title:(NSString *)title message:(NSString *)message __attribute__((swift_name("set(type:title:message:)")));
 - (NSString *)titleType:(ConnectionCoreBannerType *)type __attribute__((swift_name("title(type:)")));
 @property NSString *dismiss __attribute__((swift_name("dismiss")));
@@ -221,6 +231,11 @@ __attribute__((swift_name("BannerType")))
 + (instancetype)allocWithZone:(struct _NSZone *)zone __attribute__((unavailable));
 - (instancetype)initWithName:(NSString *)name ordinal:(int32_t)ordinal __attribute__((swift_name("init(name:ordinal:)"))) __attribute__((objc_designated_initializer)) __attribute__((unavailable));
 @property (class, readonly) ConnectionCoreBannerType *offline __attribute__((swift_name("offline")));
+@property (class, readonly) ConnectionCoreBannerType *mobileNoInternet __attribute__((swift_name("mobileNoInternet")));
+@property (class, readonly) ConnectionCoreBannerType *wifiNoInternet __attribute__((swift_name("wifiNoInternet")));
+@property (class, readonly) ConnectionCoreBannerType *vpnNoInternet __attribute__((swift_name("vpnNoInternet")));
+@property (class, readonly) ConnectionCoreBannerType *appBlocked __attribute__((swift_name("appBlocked")));
+@property (class, readonly) ConnectionCoreBannerType *wrongClock __attribute__((swift_name("wrongClock")));
 @property (class, readonly) ConnectionCoreBannerType *serverUnreachable __attribute__((swift_name("serverUnreachable")));
 @property (class, readonly) ConnectionCoreBannerType *captivePortal __attribute__((swift_name("captivePortal")));
 @property (class, readonly) ConnectionCoreBannerType *slow __attribute__((swift_name("slow")));
@@ -250,7 +265,10 @@ __attribute__((swift_name("ConnectionConfig")))
 /** How long "Back online" stays, and how long an outage must last for it to show. */
 @property int64_t backOnlineDurationMs __attribute__((swift_name("backOnlineDurationMs")));
 
-/** Time between checks while connected, slow, or in trouble. */
+/**
+ * Time between checks while connected, slow, or in trouble. While the server stays down the
+ * last one grows, to at most 30 s.
+ */
 @property int64_t connectedIntervalMs __attribute__((swift_name("connectedIntervalMs")));
 
 /** Must answer 204 with no body when the internet works. */
@@ -261,6 +279,12 @@ __attribute__((swift_name("ConnectionConfig")))
 @property int64_t probeTimeoutMs __attribute__((swift_name("probeTimeoutMs")));
 @property int64_t problemIntervalMs __attribute__((swift_name("problemIntervalMs")));
 @property int64_t recoverWithinMs __attribute__((swift_name("recoverWithinMs")));
+
+/**
+ * Asked together with [internetCheckUrl], for networks where one of the two is blocked. Must
+ * answer 204 too. Null asks only the first.
+ */
+@property NSString * _Nullable secondCheckUrl __attribute__((swift_name("secondCheckUrl")));
 @property NSString * _Nullable serverUrl __attribute__((swift_name("serverUrl")));
 
 /** Whether a slow connection shows a banner. */

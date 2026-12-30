@@ -34,7 +34,10 @@ public class ConnectionInterceptor internal constructor(
             throw e
         }
         // A cached answer says nothing about the network.
-        if (response.networkResponse != null) {
+        if (response.networkResponse == null) return response
+        if (response.code in 502..504) {
+            onFailure() // A gateway whose server is down.
+        } else {
             onAnswer(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt))
         }
         return response

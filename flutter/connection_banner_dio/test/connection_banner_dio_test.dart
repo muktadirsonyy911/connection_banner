@@ -46,6 +46,11 @@ void main() {
     expect(calls, ['reportServerAnswered', 'reportServerAnswered']);
   });
 
+  test('a gateway without its server is a failure', () async {
+    await expectLater(dio(503).get<void>('/'), throwsA(isA<DioException>()));
+    expect(calls, ['reportNetworkFailure']);
+  });
+
   test('no answer is a network failure', () async {
     await expectLater(dio(null).get<void>('/'), throwsA(isA<DioException>()));
     expect(calls, ['reportNetworkFailure']);

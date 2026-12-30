@@ -15,7 +15,12 @@ class WatchedHttpClient extends http.BaseClient {
     final Stopwatch watch = Stopwatch()..start();
     try {
       final http.StreamedResponse response = await _inner.send(request);
-      ConnectionMonitor.instance.reportServerAnswered(watch.elapsed);
+      if (const {502, 503, 504}.contains(response.statusCode)) {
+        // A gateway whose server is down.
+        ConnectionMonitor.instance.reportNetworkFailure();
+      } else {
+        ConnectionMonitor.instance.reportServerAnswered(watch.elapsed);
+      }
       return response;
     } on http.RequestAbortedException {
       rethrow; // The app cancelled it.

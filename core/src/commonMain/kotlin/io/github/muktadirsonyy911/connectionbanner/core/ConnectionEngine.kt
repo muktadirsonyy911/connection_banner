@@ -1,5 +1,7 @@
 package io.github.muktadirsonyy911.connectionbanner.core
 
+import kotlin.math.pow
+
 /**
  * Decides the [ConnectionState]. Main thread only.
  *
@@ -11,12 +13,21 @@ internal class ConnectionEngine(
     private val platform: Platform,
     private val onState: (ConnectionState) -> Unit,
 ) {
-    private class Probe(val status: ConnectionStatus, val latencyMs: Long)
+    private class Probe(
+        val status: ConnectionStatus,
+        val latencyMs: Long,
+        val wrongClock: Boolean = false,
+    )
 
     private val server = config.serverUrl?.let(::originOf)
 
     private var status = ConnectionStatus.CONNECTED
     private var reconnectCount = 0
+
+    private var network = NetworkType.OTHER
+
+    /** Why there is no internet, while disconnected. */
+    private var offlineBanner = BannerType.OFFLINE
     private var showBackOnline = false
     private var dismissed = false
 
@@ -36,6 +47,9 @@ internal class ConnectionEngine(
      * moment, so until then only a real check may say "offline".
      */
     private var settled = false
+
+    /** Checks in a row that found the server down. */
+    private var serverDownChecks = 0
 
     private var offlineSinceMs: Long? = null
     private var cancelNextCheck: (() -> Unit)? = null
@@ -57,17 +71,20 @@ internal class ConnectionEngine(
         platform.stop()
     }
 
-    private fun onNetworkChanged(hasNetwork: Boolean) {
+    private fun onNetworkChanged(new: NetworkType) {
         if (stopped) return
         epoch++
+        network = new
+        serverDownChecks = 0
         // Say "offline" the moment the network drops; the check confirms it.
-        if (!hasNetwork && settled) apply(ConnectionStatus.DISCONNECTED)
+        if (new == NetworkType.NONE && settled) apply(ConnectionStatus.DISCONNECTED)
         check()
     }
 
     private fun onForegroundChanged(isForeground: Boolean) {
         if (stopped || foreground == isForeground) return
         foreground = isForeground
+        serverDownChecks = 0
         if (isForeground) check() else cancelNextCheck?.invoke()
     }
 
@@ -83,7 +100,7 @@ internal class ConnectionEngine(
         if (!status.isOnline || (status == ConnectionStatus.CONNECTED) == apiSlow()) check()
     }
 
-    /** Hides the banner until the status changes. */
+    /** Hides the banner until the status changes, or the network does while offline. */
     fun dismiss() {
         dismissed = true
         showBackOnline = false
@@ -92,7 +109,7 @@ internal class ConnectionEngine(
 
     /** One check at a time; asking during a check runs one more after it. */
     fun check() {
-        if (stopped) return
+        if (stopped || !foreground) return // Coming to the foreground checks again.
         if (checking) {
             checkAgain = true
             return
@@ -101,12 +118,14 @@ internal class ConnectionEngine(
         checkAgain = false
         cancelNextCheck?.invoke()
         val startedAt = epoch
+        val startedAtMs = platform.nowMs()
         // Probed even when the phone reports no network: that can be wrong
         // (while a VPN switches), and the probe fails fast if it isn't.
         probe { first ->
-            if (!first.status.isOnline && status.isOnline) {
+            val quick = platform.nowMs() - startedAtMs < config.probeTimeoutMs
+            if (!first.status.isOnline && status.isOnline && quick) {
                 // From fine to a problem: confirm once, so one lost packet
-                // doesn't flash the banner.
+                // doesn't flash the banner. A long wait is proof enough.
                 probe { finish(it, startedAt) }
             } else {
                 finish(first, startedAt)
@@ -119,7 +138,16 @@ internal class ConnectionEngine(
         if (startedAt != epoch) {
             checkAgain = true // The network changed meanwhile.
         } else {
-            apply(if (probe.status.isOnline) speedOf(probe.latencyMs) else probe.status)
+            when {
+                probe.status.isOnline -> apply(speedOf(probe.latencyMs))
+                probe.wrongClock -> apply(ConnectionStatus.DISCONNECTED, BannerType.WRONG_CLOCK)
+                // Only Wi-Fi has sign-in pages. On mobile data it is the operator (no data left),
+                // or a bad signal.
+                probe.status == ConnectionStatus.CAPTIVE_PORTAL &&
+                    (network == NetworkType.MOBILE || network == NetworkType.VPN) ->
+                    apply(ConnectionStatus.DISCONNECTED)
+                else -> apply(probe.status)
+            }
         }
         if (checkAgain) {
             check()
@@ -146,14 +174,30 @@ internal class ConnectionEngine(
         val delay = when (status) {
             ConnectionStatus.CONNECTED -> config.connectedIntervalMs
             ConnectionStatus.SLOW -> config.slowIntervalMs
+            ConnectionStatus.SERVER_UNREACHABLE -> serverDownDelay()
             else -> config.problemIntervalMs
         }
         cancelNextCheck = platform.schedule(delay, ::check)
     }
 
-    private fun apply(new: ConnectionStatus) {
+    /**
+     * Longer each time, and not the same on every phone: a server that struggles must not get all
+     * its users at once.
+     */
+    private fun serverDownDelay(): Long {
+        val first = config.problemIntervalMs
+        val longest = maxOf(first, SERVER_DOWN_LONGEST_MS)
+        val delay = minOf(first * 1.5.pow(minOf(serverDownChecks++, 20)), longest.toDouble())
+        return (delay * (0.8 + 0.4 * platform.random())).toLong()
+    }
+
+    /** [offline] is the banner if [new] is disconnected. */
+    private fun apply(new: ConnectionStatus, offline: BannerType = bannerWithoutInternet()) {
         val before = status
-        if (new == before) return
+        val otherReason = new == ConnectionStatus.DISCONNECTED && offline != offlineBanner
+        if (new == before && !otherReason) return
+        if (new == ConnectionStatus.DISCONNECTED) offlineBanner = offline
+        if (new != before) serverDownChecks = 0
         status = new
         dismissed = false
         if (!before.isOnline && new.isOnline) {
@@ -191,33 +235,99 @@ internal class ConnectionEngine(
             ConnectionStatus.SLOW -> if (config.showSlowBanner) BannerType.SLOW else null
             ConnectionStatus.SERVER_UNREACHABLE -> BannerType.SERVER_UNREACHABLE
             ConnectionStatus.CAPTIVE_PORTAL -> BannerType.CAPTIVE_PORTAL
-            ConnectionStatus.DISCONNECTED -> BannerType.OFFLINE
+            ConnectionStatus.DISCONNECTED -> offlineBanner
         }
     }
 
-    /** The app's server first; if it doesn't answer, the internet check tells why. */
+    private fun bannerWithoutInternet(): BannerType = when (network) {
+        NetworkType.MOBILE -> BannerType.MOBILE_NO_INTERNET
+        NetworkType.WIFI -> BannerType.WIFI_NO_INTERNET
+        NetworkType.VPN -> BannerType.VPN_NO_INTERNET
+        NetworkType.APP_BLOCKED -> BannerType.APP_BLOCKED
+        NetworkType.NONE, NetworkType.OTHER -> BannerType.OFFLINE
+    }
+
+    /**
+     * The app's server first. If it doesn't answer, or takes long to, the internet check tells
+     * why.
+     */
     private fun probe(done: (Probe) -> Unit) {
         val serverUrl = server ?: return probeInternet(ConnectionStatus.CONNECTED, done)
         val startedAt = platform.nowMs()
+        var finished = false
+        var serverFailed = false
+        var asked = false
+        var internet: Probe? = null
+
+        fun finishIfKnown() {
+            val result = internet ?: return
+            if (finished || !serverFailed) return
+            finished = true
+            done(result)
+        }
+
+        fun askInternet() {
+            if (asked || finished || stopped) return
+            asked = true
+            probeInternet(ConnectionStatus.SERVER_UNREACHABLE) {
+                internet = it
+                finishIfKnown()
+            }
+        }
+
+        val cancelEarlyAsk = platform.schedule(config.slowAfterMs, ::askInternet)
         head(serverUrl) { answer ->
-            if (answer is ProbeAnswer.Status) {
-                done(Probe(ConnectionStatus.CONNECTED, platform.nowMs() - startedAt))
+            cancelEarlyAsk()
+            val code = (answer as? ProbeAnswer.Status)?.code
+            val connected = Probe(ConnectionStatus.CONNECTED, platform.nowMs() - startedAt)
+            if (code == null || code in NOT_THE_SERVER) {
+                serverFailed = true
+                askInternet()
+                finishIfKnown()
             } else {
-                probeInternet(ConnectionStatus.SERVER_UNREACHABLE, done)
+                finished = true
+                if (code in 300..399 && serverUrl.startsWith("http:", ignoreCase = true)) {
+                    // Without https a sign-in page can answer for the server.
+                    probeInternet(ConnectionStatus.CONNECTED) {
+                        done(if (it.status == ConnectionStatus.CAPTIVE_PORTAL) it else connected)
+                    }
+                } else {
+                    done(connected)
+                }
             }
         }
     }
 
+    /** Asks two well-known addresses at once, as one of them may be blocked. */
     private fun probeInternet(whenWorking: ConnectionStatus, done: (Probe) -> Unit) {
         val startedAt = platform.nowMs()
-        head(config.internetCheckUrl) { answer ->
-            val result = when (answer) {
-                is ProbeAnswer.Status ->
-                    if (answer.code == 204) whenWorking else ConnectionStatus.CAPTIVE_PORTAL
-                ProbeAnswer.InterceptedTls -> ConnectionStatus.CAPTIVE_PORTAL
-                ProbeAnswer.None -> ConnectionStatus.DISCONNECTED
+        val urls = listOfNotNull(config.internetCheckUrl, config.secondCheckUrl).distinct()
+        // With no data left, some operators keep a few sites open: one answer is not enough when
+        // the app's server is out of reach too.
+        val needed = if (
+            whenWorking == ConnectionStatus.SERVER_UNREACHABLE && network == NetworkType.MOBILE
+        ) urls.size else 1
+        val answers = mutableListOf<ProbeAnswer>()
+        var finished = false
+        fun finish(status: ConnectionStatus, wrongClock: Boolean = false) {
+            finished = true
+            done(Probe(status, platform.nowMs() - startedAt, wrongClock))
+        }
+        for (url in urls) head(url) { answer ->
+            if (finished) return@head
+            answers += answer
+            val working = answers.count { it == ProbeAnswer.Status(204) }
+            when {
+                working >= needed -> finish(whenWorking)
+                answers.size < urls.size -> Unit
+                working > 0 -> finish(ConnectionStatus.DISCONNECTED)
+                answers.any { it is ProbeAnswer.Status || it == ProbeAnswer.InterceptedTls } ->
+                    finish(ConnectionStatus.CAPTIVE_PORTAL)
+                else -> finish(
+                    ConnectionStatus.DISCONNECTED,
+                    wrongClock = ProbeAnswer.WrongDate in answers,
+                )
             }
-            done(Probe(result, platform.nowMs() - startedAt))
         }
     }
 
@@ -241,6 +351,10 @@ internal class ConnectionEngine(
     internal companion object {
         private const val API_TIMES_KEPT = 5
         private const val API_TIMES_NEEDED = 3
+        private const val SERVER_DOWN_LONGEST_MS = 30_000L
+
+        /** A gateway whose server is down (502 to 504), or a network that wants a sign-in (511). */
+        private val NOT_THE_SERVER = setOf(502, 503, 504, 511)
 
         /** `https://host:port` of [url], or null if it isn't an http(s) address. */
         fun originOf(url: String): String? =

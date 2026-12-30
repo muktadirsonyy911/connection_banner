@@ -26,6 +26,15 @@ class ConnectionInterceptorTest {
     }
 
     @Test
+    fun aGatewayWithoutItsServerIsAFailure() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(503))
+            client.newCall(Request.Builder().url(server.url("/")).build()).execute().close()
+        }
+        assertEquals(listOf("failure"), reports)
+    }
+
+    @Test
     fun noAnswerIsAFailure() {
         val url = MockWebServer().run { start(); url("/").also { shutdown() } }
         assertThrows(IOException::class.java) {

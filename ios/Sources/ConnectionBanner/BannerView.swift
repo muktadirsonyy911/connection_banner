@@ -25,14 +25,15 @@ public struct BannerStyle {
     }
 
     func text(for kind: BannerKind) -> (title: String, message: String) {
-        texts[kind] ?? (builtIn.title(type: kind.core), builtIn.message(type: kind.core))
+        texts[kind] ?? kind.fallback.flatMap { texts[$0] }
+            ?? (builtIn.title(type: kind.core), builtIn.message(type: kind.core))
     }
 
     var retry: String { builtIn.retry }
     var dismiss: String { builtIn.dismiss }
 
     func color(for kind: BannerKind) -> Color {
-        if let color = colors[kind] { return color }
+        if let color = colors[kind] ?? kind.fallback.flatMap({ colors[$0] }) { return color }
         let argb = UInt32(bitPattern: ConnectionCore.BannerColors().of(type: kind.core))
         return Color(
             red: Double(argb >> 16 & 0xFF) / 255,

@@ -31,7 +31,7 @@ import {
   watchAxios,
   watchFetch,
 } from '..';
-import { COLORS, wordsFor } from '../style';
+import { COLORS, own, wordsFor } from '../style';
 
 const spec = JSON.parse(
   readFileSync(join(__dirname, '../../../spec/banner.json'), 'utf8'),
@@ -53,6 +53,13 @@ test('words and colours match spec/banner.json', () => {
   }
   expect(wordsFor('bn-BD')).toBe(wordsFor('bn'));
   expect(wordsFor('fr')).toBe(wordsFor('en'));
+});
+
+test("the app's own offline look serves Wi-Fi and mobile data too", () => {
+  const colors = { offline: 'black', wifi_no_internet: 'grey' };
+  expect(own(colors, 'mobile_no_internet')).toBe('black');
+  expect(own(colors, 'wifi_no_internet')).toBe('grey');
+  expect(own(colors, 'slow')).toBeUndefined();
 });
 
 test('provider shows the state and its banner', async () => {
@@ -116,6 +123,10 @@ test('provider shows the state and its banner', async () => {
 test('watchFetch reports answers and failures, not aborts', async () => {
   await watchFetch(async () => ({ status: 500 }) as Response)('https://a.com');
   expect(mockNative.reportServerAnswered).toHaveBeenCalledTimes(1);
+
+  await watchFetch(async () => ({ status: 503 }) as Response)('https://a.com');
+  expect(mockNative.reportNetworkFailure).toHaveBeenCalledTimes(1);
+  mockNative.reportNetworkFailure.mockClear();
 
   const failing = (error: Error) => watchFetch(() => Promise.reject(error));
   await expect(failing(new TypeError('Network request failed'))('x')).rejects.toThrow();

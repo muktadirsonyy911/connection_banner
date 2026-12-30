@@ -13,10 +13,19 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
     /** Must answer 204 with no body when the internet works. */
     public var internetCheckUrl: String = "https://www.gstatic.com/generate_204"
 
+    /**
+     * Asked together with [internetCheckUrl], for networks where one of the two is blocked. Must
+     * answer 204 too. Null asks only the first.
+     */
+    public var secondCheckUrl: String? = "https://cp.cloudflare.com/generate_204"
+
     /** How long one step of a check (connect, or read) may take. */
     public var probeTimeoutMs: Long = 6_000
 
-    /** Time between checks while connected, slow, or in trouble. */
+    /**
+     * Time between checks while connected, slow, or in trouble. While the server stays down the
+     * last one grows, to at most 30 s.
+     */
     public var connectedIntervalMs: Long = 45_000
     public var slowIntervalMs: Long = 20_000
     public var problemIntervalMs: Long = 5_000
@@ -39,6 +48,7 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
         val from = this
         return ConnectionConfig(serverUrl).apply {
             internetCheckUrl = from.internetCheckUrl
+            secondCheckUrl = from.secondCheckUrl
             probeTimeoutMs = from.probeTimeoutMs
             connectedIntervalMs = from.connectedIntervalMs
             slowIntervalMs = from.slowIntervalMs
@@ -62,6 +72,7 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
             ConnectionConfig(map["serverUrl"] as? String).apply {
                 fun ms(key: String, default: Long) = (map[key] as? Number)?.toLong() ?: default
                 internetCheckUrl = map["internetCheckUrl"] as? String ?: internetCheckUrl
+                if ("secondCheckUrl" in map) secondCheckUrl = map["secondCheckUrl"] as? String
                 probeTimeoutMs = ms("probeTimeoutMs", probeTimeoutMs)
                 connectedIntervalMs = ms("connectedIntervalMs", connectedIntervalMs)
                 slowIntervalMs = ms("slowIntervalMs", slowIntervalMs)

@@ -1,23 +1,49 @@
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'model.dart';
 
 /// How one check request ended.
-enum ProbeFailure { none, interceptedTls }
+enum ProbeFailure {
+  none,
+  interceptedTls,
+
+  /// The certificate is out of its dates: for a well-known site, the device's
+  /// clock is wrong.
+  wrongDate,
+}
 
 /// An HTTP status, or why there was none.
 typedef ProbeAnswer = ({int? status, ProbeFailure? failure});
+
+/// What the device is joined to, which says nothing about whether it leads
+/// anywhere.
+enum NetworkType {
+  none,
+  wifi,
+  mobile,
+  vpn,
+
+  /// There is one, but the user or the system keeps this app off it.
+  appBlocked,
+  other,
+}
 
 /// What the engine needs from the browser.
 abstract interface class EnginePlatform {
   /// A clock that never goes back.
   int nowMs();
 
+  /// From 0 to 1: spreads the checks of many devices.
+  double random();
+
   /// Runs [action] after [delay]; the result cancels it.
   void Function() schedule(Duration delay, void Function() action);
 
   void head(String url, Duration timeout, void Function(ProbeAnswer) callback);
 }
+
+typedef _Probe = ({ConnectionStatus status, int latencyMs, bool wrongClock});
 
 /// The Kotlin core's `ConnectionEngine`, in Dart for the web.
 ///
@@ -29,6 +55,11 @@ class ConnectionEngine {
 
   static const int _apiTimesKept = 5;
   static const int _apiTimesNeeded = 3;
+  static const Duration _serverDownLongest = Duration(seconds: 30);
+
+  /// A gateway whose server is down (502 to 504), or a network that wants a
+  /// sign-in (511).
+  static const Set<int> _notTheServer = {502, 503, 504, 511};
 
   final ConnectionConfig _config;
   final EnginePlatform _platform;
@@ -37,6 +68,11 @@ class ConnectionEngine {
 
   ConnectionStatus _status = ConnectionStatus.connected;
   int _reconnectCount = 0;
+
+  NetworkType _network = NetworkType.other;
+
+  /// Why there is no internet, while disconnected.
+  BannerKind _offlineBanner = BannerKind.offline;
   bool _showBackOnline = false;
   bool _dismissed = false;
 
@@ -53,6 +89,9 @@ class ConnectionEngine {
   /// "offline".
   bool _settled = false;
 
+  /// Checks in a row that found the server down.
+  int _serverDownChecks = 0;
+
   int? _offlineSinceMs;
   void Function()? _cancelNextCheck;
   void Function()? _cancelBackOnline;
@@ -60,16 +99,21 @@ class ConnectionEngine {
   /// How long the last real API answers took, most recent last.
   final Queue<int> _apiTimes = Queue<int>();
 
-  void networkChanged({required bool hasNetwork}) {
+  void networkChanged(NetworkType network) {
     _epoch++;
+    _network = network;
+    _serverDownChecks = 0;
     // Say "offline" the moment the network drops; the check confirms it.
-    if (!hasNetwork && _settled) _apply(ConnectionStatus.disconnected);
+    if (network == NetworkType.none && _settled) {
+      _apply(ConnectionStatus.disconnected);
+    }
     check();
   }
 
   void foregroundChanged({required bool foreground}) {
     if (_foreground == foreground) return;
     _foreground = foreground;
+    _serverDownChecks = 0;
     foreground ? check() : _cancelNextCheck?.call();
   }
 
@@ -88,7 +132,8 @@ class ConnectionEngine {
     }
   }
 
-  /// Hides the banner until the status changes.
+  /// Hides the banner until the status changes, or the network does while
+  /// offline.
   void dismiss() {
     _dismissed = true;
     _showBackOnline = false;
@@ -97,6 +142,7 @@ class ConnectionEngine {
 
   /// One check at a time; asking during a check runs one more after it.
   void check() {
+    if (!_foreground) return; // Coming to the foreground checks again.
     if (_checking) {
       _checkAgain = true;
       return;
@@ -105,23 +151,38 @@ class ConnectionEngine {
     _checkAgain = false;
     _cancelNextCheck?.call();
     final int startedAt = _epoch;
-    _probe((status, latencyMs) {
-      if (!status.isOnline && _status.isOnline) {
+    final int startedAtMs = _platform.nowMs();
+    _probe((first) {
+      final bool quick =
+          _platform.nowMs() - startedAtMs < _config.probeTimeout.inMilliseconds;
+      if (!first.status.isOnline && _status.isOnline && quick) {
         // From fine to a problem: confirm once, so one lost packet doesn't
-        // flash the banner.
-        _probe((status, latencyMs) => _finish(status, latencyMs, startedAt));
+        // flash the banner. A long wait is proof enough.
+        _probe((second) => _finish(second, startedAt));
       } else {
-        _finish(status, latencyMs, startedAt);
+        _finish(first, startedAt);
       }
     });
   }
 
-  void _finish(ConnectionStatus status, int latencyMs, int startedAt) {
+  void _finish(_Probe probe, int startedAt) {
     _checking = false;
     if (startedAt != _epoch) {
       _checkAgain = true; // The network changed meanwhile.
     } else {
-      _apply(status.isOnline ? _speedOf(latencyMs) : status);
+      switch (probe.status) {
+        case _ when probe.status.isOnline:
+          _apply(_speedOf(probe.latencyMs));
+        case _ when probe.wrongClock:
+          _apply(ConnectionStatus.disconnected, offline: BannerKind.wrongClock);
+        // Only Wi-Fi has sign-in pages. On mobile data it is the operator (no
+        // data left), or a bad signal.
+        case ConnectionStatus.captivePortal
+            when _network == NetworkType.mobile || _network == NetworkType.vpn:
+          _apply(ConnectionStatus.disconnected);
+        case final ConnectionStatus status:
+          _apply(status);
+      }
     }
     if (_checkAgain) {
       check();
@@ -153,13 +214,35 @@ class ConnectionEngine {
     _cancelNextCheck = _platform.schedule(switch (_status) {
       ConnectionStatus.connected => _config.connectedInterval,
       ConnectionStatus.slow => _config.slowInterval,
+      ConnectionStatus.serverUnreachable => _serverDownDelay(),
       _ => _config.problemInterval,
     }, check);
   }
 
-  void _apply(ConnectionStatus status) {
+  /// Longer each time, and not the same on every device: a server that
+  /// struggles must not get all its users at once.
+  Duration _serverDownDelay() {
+    final int first = _config.problemInterval.inMilliseconds;
+    final int longest = math.max(first, _serverDownLongest.inMilliseconds);
+    final double delay = math.min(
+      first * math.pow(1.5, math.min(_serverDownChecks++, 20)).toDouble(),
+      longest.toDouble(),
+    );
+    return Duration(
+      milliseconds: (delay * (0.8 + 0.4 * _platform.random())).toInt(),
+    );
+  }
+
+  /// [offline] is the banner if [status] is disconnected; null goes by the
+  /// network.
+  void _apply(ConnectionStatus status, {BannerKind? offline}) {
     final ConnectionStatus before = _status;
-    if (status == before) return;
+    final BannerKind reason = status == ConnectionStatus.disconnected
+        ? offline ?? _bannerWithoutInternet
+        : _offlineBanner;
+    if (status == before && reason == _offlineBanner) return;
+    _offlineBanner = reason;
+    if (status != before) _serverDownChecks = 0;
     _status = status;
     _dismissed = false;
     if (!before.isOnline && status.isOnline) {
@@ -203,45 +286,136 @@ class ConnectionEngine {
       ConnectionStatus.slow => _config.showSlowBanner ? BannerKind.slow : null,
       ConnectionStatus.serverUnreachable => BannerKind.serverUnreachable,
       ConnectionStatus.captivePortal => BannerKind.captivePortal,
-      ConnectionStatus.disconnected => BannerKind.offline,
+      ConnectionStatus.disconnected => _offlineBanner,
     };
   }
 
-  /// The app's server first; if it doesn't answer, the internet check tells
-  /// why.
-  void _probe(void Function(ConnectionStatus, int latencyMs) done) {
+  BannerKind get _bannerWithoutInternet => switch (_network) {
+    NetworkType.mobile => BannerKind.mobileNoInternet,
+    NetworkType.wifi => BannerKind.wifiNoInternet,
+    NetworkType.vpn => BannerKind.vpnNoInternet,
+    NetworkType.appBlocked => BannerKind.appBlocked,
+    NetworkType.none || NetworkType.other => BannerKind.offline,
+  };
+
+  /// The app's server first. If it doesn't answer, or takes long to, the
+  /// internet check tells why.
+  void _probe(void Function(_Probe) done) {
     final String? server = _server;
     if (server == null) {
       _probeInternet(ConnectionStatus.connected, done);
       return;
     }
     final int startedAt = _platform.nowMs();
+    bool finished = false;
+    bool serverFailed = false;
+    bool asked = false;
+    _Probe? internet;
+
+    void finishIfKnown() {
+      final _Probe? result = internet;
+      if (result == null || finished || !serverFailed) return;
+      finished = true;
+      done(result);
+    }
+
+    void askInternet() {
+      if (asked || finished) return;
+      asked = true;
+      _probeInternet(ConnectionStatus.serverUnreachable, (result) {
+        internet = result;
+        finishIfKnown();
+      });
+    }
+
+    final void Function() cancelEarlyAsk = _platform.schedule(
+      _config.slowAfter,
+      askInternet,
+    );
     _head(server, (answer) {
-      if (answer.status != null) {
-        done(ConnectionStatus.connected, _platform.nowMs() - startedAt);
+      cancelEarlyAsk();
+      final int? code = answer.status;
+      final _Probe connected = (
+        status: ConnectionStatus.connected,
+        latencyMs: _platform.nowMs() - startedAt,
+        wrongClock: false,
+      );
+      if (code == null || _notTheServer.contains(code)) {
+        serverFailed = true;
+        askInternet();
+        finishIfKnown();
+        return;
+      }
+      finished = true;
+      if (code >= 300 &&
+          code < 400 &&
+          server.toLowerCase().startsWith('http:')) {
+        // Without https a sign-in page can answer for the server.
+        _probeInternet(
+          ConnectionStatus.connected,
+          (result) => done(
+            result.status == ConnectionStatus.captivePortal
+                ? result
+                : connected,
+          ),
+        );
       } else {
-        _probeInternet(ConnectionStatus.serverUnreachable, done);
+        done(connected);
       }
     });
   }
 
+  /// Asks two well-known addresses at once, as one of them may be blocked.
   void _probeInternet(
     ConnectionStatus whenWorking,
-    void Function(ConnectionStatus, int latencyMs) done,
+    void Function(_Probe) done,
   ) {
     final int startedAt = _platform.nowMs();
-    _head(_config.internetCheckUrl, (answer) {
-      final ConnectionStatus result;
-      if (answer.status == 204) {
-        result = whenWorking;
-      } else if (answer.status != null ||
-          answer.failure == ProbeFailure.interceptedTls) {
-        result = ConnectionStatus.captivePortal;
-      } else {
-        result = ConnectionStatus.disconnected;
-      }
-      done(result, _platform.nowMs() - startedAt);
-    });
+    final Set<String> urls = {
+      _config.internetCheckUrl,
+      ?_config.secondCheckUrl,
+    };
+    // With no data left, some operators keep a few sites open: one answer is
+    // not enough when the app's server is out of reach too.
+    final int needed =
+        whenWorking == ConnectionStatus.serverUnreachable &&
+            _network == NetworkType.mobile
+        ? urls.length
+        : 1;
+    final List<ProbeAnswer> answers = [];
+    bool finished = false;
+    void finish(ConnectionStatus status, {bool wrongClock = false}) {
+      finished = true;
+      done((
+        status: status,
+        latencyMs: _platform.nowMs() - startedAt,
+        wrongClock: wrongClock,
+      ));
+    }
+
+    for (final String url in urls) {
+      _head(url, (answer) {
+        if (finished) return;
+        answers.add(answer);
+        final int working = answers.where((a) => a.status == 204).length;
+        if (working >= needed) {
+          finish(whenWorking);
+        } else if (answers.length < urls.length) {
+          return;
+        } else if (working > 0) {
+          finish(ConnectionStatus.disconnected);
+        } else if (answers.any(
+          (a) => a.status != null || a.failure == ProbeFailure.interceptedTls,
+        )) {
+          finish(ConnectionStatus.captivePortal);
+        } else {
+          finish(
+            ConnectionStatus.disconnected,
+            wrongClock: answers.any((a) => a.failure == ProbeFailure.wrongDate),
+          );
+        }
+      });
+    }
   }
 
   /// With a limit on the whole request: a stuck one must not stop the checks

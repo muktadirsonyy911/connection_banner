@@ -1,6 +1,11 @@
 {
   "colors": {
     "offline": "#DC2626",
+    "mobile_no_internet": "#DC2626",
+    "wifi_no_internet": "#DC2626",
+    "vpn_no_internet": "#DC2626",
+    "app_blocked": "#DC2626",
+    "wrong_clock": "#DC2626",
     "server_unreachable": "#C2410C",
     "captive_portal": "#B45309",
     "slow": "#A16207",
@@ -9,19 +14,29 @@
   "texts": {
     "en": {
       "offline": ["No internet connection", "Check your Wi-Fi or mobile data. We'll reconnect automatically."],
-      "server_unreachable": ["Can't reach the server", "Your internet works, but our server doesn't. Try again soon."],
+      "mobile_no_internet": ["Mobile data has no internet", "You're connected, but offline. Check your data balance or signal."],
+      "wifi_no_internet": ["Wi-Fi has no internet", "You're connected, but offline. Check your router or use mobile data."],
+      "vpn_no_internet": ["VPN has no internet", "You're connected, but offline. Check your VPN or turn it off."],
+      "app_blocked": ["Data is off for this app", "Allow it to use data in Settings, or connect to Wi-Fi."],
+      "wrong_clock": ["Check your date and time", "Your phone's clock seems wrong. Set it to automatic in Settings."],
+      "server_unreachable": ["Can't reach the server", "Your internet is working. Please try again in a few minutes."],
       "captive_portal": ["Wi-Fi sign-in needed", "Sign in from your browser, or switch to mobile data."],
-      "slow": ["Slow connection", "Things may take longer to load."],
-      "back_online": ["Back online", "Refreshing what didn't load."],
+      "slow": ["Slow connection", "Some content may take longer to load."],
+      "back_online": ["Back online", "Your connection has been restored."],
       "retry": "Retry",
       "dismiss": "Dismiss"
     },
     "bn": {
       "offline": ["ইন্টারনেট সংযোগ নেই", "Wi-Fi বা মোবাইল ডেটা দেখুন। নিজে থেকেই আবার যুক্ত হবে।"],
+      "mobile_no_internet": ["মোবাইল ডেটায় ইন্টারনেট নেই", "ডেটা চালু, কিন্তু ইন্টারনেট নেই। ব্যালেন্স বা সিগন্যাল দেখুন।"],
+      "wifi_no_internet": ["Wi-Fi-তে ইন্টারনেট নেই", "Wi-Fi যুক্ত, কিন্তু ইন্টারনেট নেই। রাউটার বা মোবাইল ডেটা দেখুন।"],
+      "vpn_no_internet": ["VPN-এ ইন্টারনেট নেই", "VPN যুক্ত, কিন্তু ইন্টারনেট নেই। VPN বন্ধ করে দেখুন।"],
+      "app_blocked": ["এই অ্যাপের ডেটা বন্ধ", "Settings-এ অ্যাপের ডেটা চালু করুন, অথবা Wi-Fi নিন।"],
+      "wrong_clock": ["তারিখ ও সময় দেখুন", "ফোনের সময় ভুল মনে হচ্ছে। Settings-এ স্বয়ংক্রিয় করুন।"],
       "server_unreachable": ["সার্ভারে পৌঁছানো যাচ্ছে না", "ইন্টারনেট আছে, সার্ভার সাড়া দিচ্ছে না। একটু পর চেষ্টা করুন।"],
       "captive_portal": ["Wi-Fi-তে সাইন ইন প্রয়োজন", "ব্রাউজারে সাইন ইন করুন, অথবা মোবাইল ডেটা ব্যবহার করুন।"],
-      "slow": ["ধীর সংযোগ", "লোড হতে বেশি সময় লাগতে পারে।"],
-      "back_online": ["আবার অনলাইনে", "যা লোড হয়নি তা আবার লোড হচ্ছে।"],
+      "slow": ["ধীর সংযোগ", "কিছু তথ্য লোড হতে বেশি সময় লাগতে পারে।"],
+      "back_online": ["আবার অনলাইনে", "আপনার সংযোগ ফিরে এসেছে।"],
       "retry": "আবার চেষ্টা",
       "dismiss": "বন্ধ করুন"
     }

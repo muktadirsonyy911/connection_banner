@@ -47,12 +47,20 @@ void _run(Map<String, Object?> scenario) {
     phone.setWorld(step);
     step.forEach((key, value) {
       switch (key) {
-        case 'server' || 'internet':
+        case 'server' || 'internet' || 'secondInternet':
           break;
         case 'wait':
           phone.advance(value! as int);
         case 'network':
-          engine.networkChanged(hasNetwork: value! as bool);
+          engine.networkChanged(switch (value) {
+            false => NetworkType.none,
+            true => NetworkType.other,
+            'wifi' => NetworkType.wifi,
+            'mobile' => NetworkType.mobile,
+            'vpn' => NetworkType.vpn,
+            'app_blocked' => NetworkType.appBlocked,
+            _ => fail('Unknown network $value'),
+          });
         case 'background':
           engine.foregroundChanged(foreground: false);
         case 'foreground':
@@ -95,11 +103,14 @@ class _FakePlatform implements EnginePlatform {
   final List<_Task> _tasks = [];
   Map<String, Object?> _server = const {'status': 200, 'ms': 100};
   Map<String, Object?> _internet = const {'status': 204, 'ms': 100};
+  Map<String, Object?>? _secondInternet;
   int serverChecks = 0;
 
   void setWorld(Map<String, Object?> step) {
     _server = step['server'] as Map<String, Object?>? ?? _server;
     _internet = step['internet'] as Map<String, Object?>? ?? _internet;
+    _secondInternet =
+        step['secondInternet'] as Map<String, Object?>? ?? _secondInternet;
   }
 
   void advance(int ms) {
@@ -121,6 +132,9 @@ class _FakePlatform implements EnginePlatform {
   int nowMs() => _now;
 
   @override
+  double random() => 0.5;
+
+  @override
   void Function() schedule(Duration delay, void Function() action) {
     final _Task task = _Task(_now + delay.inMilliseconds, action);
     _tasks.add(task);
@@ -129,13 +143,21 @@ class _FakePlatform implements EnginePlatform {
 
   @override
   void head(String url, Duration timeout, void Function(ProbeAnswer) callback) {
-    final bool toServer = url == 'https://api.example.com';
-    if (toServer) serverChecks++;
-    final Map<String, Object?> world = toServer ? _server : _internet;
+    const ConnectionConfig defaults = ConnectionConfig();
+    final Map<String, Object?> world;
+    if (url == defaults.internetCheckUrl) {
+      world = _internet;
+    } else if (url == defaults.secondCheckUrl) {
+      world = _secondInternet ?? _internet;
+    } else {
+      serverChecks++;
+      world = _server;
+    }
     if (world.containsKey('hang')) return;
     final ProbeAnswer answer = switch (world['fail']) {
       null => (status: world['status']! as int, failure: null),
       'tls' => (status: null, failure: ProbeFailure.interceptedTls),
+      'date' => (status: null, failure: ProbeFailure.wrongDate),
       _ => (status: null, failure: ProbeFailure.none),
     };
     schedule(Duration(milliseconds: world['ms']! as int), () {

@@ -3,6 +3,8 @@
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 Android, iOS and web.
 
+<img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
+
 ## Start
 
 ```bash
@@ -37,18 +39,28 @@ MaterialApp.router(
 
 ## What it tells apart
 
-| Status | Meaning |
-|---|---|
-| `connected` | The server answers quickly |
-| `slow` | The server answers, but slowly |
-| `server_unreachable` | The internet works, but your server doesn't answer |
-| `captive_portal` | The Wi-Fi needs a sign-in page first |
-| `disconnected` | No internet |
+| Status | Banner | Meaning |
+|---|---|---|
+| `connected` | | The server answers quickly |
+| `slow` | `slow` | The server answers, but slowly |
+| `serverUnreachable` | `serverUnreachable` | The internet works, but your server doesn't answer |
+| `captivePortal` | `captivePortal` | The Wi-Fi needs a sign-in page first |
+| `disconnected` | `offline` | The phone has no network |
+| `disconnected` | `mobileNoInternet` | Mobile data is on but has no internet: often no data left, or a weak signal |
+| `disconnected` | `wifiNoInternet` | Wi-Fi is connected but has no internet |
+| `disconnected` | `vpnNoInternet` | A VPN is on but has no internet |
+| `disconnected` | `appBlocked` | The user or the system keeps this app off the network |
+| `disconnected` | `wrongClock` | The phone's date or time is wrong, so no secure connection works |
+
+A phone can't tell an app how much data is left, so the mobile data banner asks the user to check it.
 
 It checks your server with a light `HEAD` request: every 45 s while all is well, every 5 s during a
-problem, never in the background. If your server doesn't answer, it asks Google's connectivity
-check, to tell "server down" from "no internet". The phone's own network events and your API calls
-make it react at once.
+problem (slowly rarer, up to 30 s, while your server stays down), never in the background. If your
+server doesn't answer, it asks Google's and Cloudflare's connectivity checks, to tell "server down"
+from "no internet". The phone's own network events and your API calls make it react at once.
+
+Give it an `https` address: without it, a Wi-Fi sign-in page can pass for your server. An error page
+counts as an answer, except 502, 503 and 504: those come from a gateway whose server is down.
 
 ## Optional
 
@@ -114,9 +126,10 @@ ConnectionBanner.init(
 
 The title takes one line and the message up to two, so keep your own words short.
 
-To draw your own banner, pass `bannerBuilder: (context, kind) => ...`.
+Your words and colour for `offline` also serve every other reason for no internet, until you set
+their own. To draw your own banner, pass `bannerBuilder: (context, kind) => ...`.
 
-**Change the times and limits** with `config`, in place of `serverUrl`:
+**Change the times, limits and check addresses** with `config`, in place of `serverUrl`:
 
 ```dart
 ConnectionBanner.init(
@@ -130,9 +143,9 @@ ConnectionBanner.init(
 
 ## Good to know
 
-- Only the server's address is checked, not a path in it. Any answer counts as reachable, an error
-  page (500) too.
-- On the web the browser hides the answer's status, so a Wi-Fi sign-in page shows as "no internet".
+- Only the server's address is checked, not a path in it.
+- On the web the browser hides the answer's status and the kind of network, so a Wi-Fi sign-in page,
+  or Wi-Fi without internet, shows as "no internet".
 - On desktop the status stays `connected`.
 
 Android, iOS and React Native: https://github.com/muktadirsonyy911/connection_banner

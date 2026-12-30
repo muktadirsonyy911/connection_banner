@@ -5,14 +5,19 @@ import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import java.io.EOFException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketException
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.security.cert.CertificateExpiredException
+import java.security.cert.CertificateNotYetValidException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
@@ -60,14 +65,46 @@ internal class AndroidPlatform(private val app: Application) : Platform {
         }
     }
 
-    override fun startNetworkUpdates(onChange: (hasNetwork: Boolean) -> Unit) {
+    override fun startNetworkUpdates(onChange: (NetworkType) -> Unit) {
         val callback = object : ConnectivityManager.NetworkCallback() {
+            private var type = NetworkType.NONE
+            private var blocked = false
+            private var reported: NetworkType? = null
+
             override fun onAvailable(network: Network) {
-                main.post { onChange(true) }
+                type = try {
+                    typeOf(connectivity.getNetworkCapabilities(network))
+                } catch (_: RuntimeException) {
+                    NetworkType.OTHER
+                }
+                blocked = false
+                report() // Also from one Wi-Fi to another.
+            }
+
+            // Comes often, also for a change of signal: pass on only a new kind of network.
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                type = typeOf(capabilities)
+                if (current() != reported) report()
+            }
+
+            // Android 10 and later: mobile data turned off for this app, or a power saver.
+            override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+                this.blocked = blocked
+                if (current() != reported) report()
             }
 
             override fun onLost(network: Network) {
-                main.post { onChange(false) }
+                type = NetworkType.NONE
+                blocked = false
+                report()
+            }
+
+            private fun current() = if (blocked) NetworkType.APP_BLOCKED else type
+
+            private fun report() {
+                val now = current()
+                reported = now
+                main.post { onChange(now) }
             }
         }
         try {
@@ -91,6 +128,15 @@ internal class AndroidPlatform(private val app: Application) : Platform {
     }
 }
 
+/** A VPN also names the network under it. */
+private fun typeOf(capabilities: NetworkCapabilities?): NetworkType = when {
+    capabilities == null -> NetworkType.OTHER
+    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> NetworkType.VPN
+    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> NetworkType.WIFI
+    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> NetworkType.MOBILE
+    else -> NetworkType.OTHER
+}
+
 internal fun headBlocking(url: String, timeoutMs: Int): ProbeAnswer {
     var connection: HttpURLConnection? = null
     return try {
@@ -105,8 +151,15 @@ internal fun headBlocking(url: String, timeoutMs: Int): ProbeAnswer {
         val code = connection.responseCode
         if (code > 0) ProbeAnswer.Status(code) else ProbeAnswer.None
     } catch (e: SSLException) {
-        // A connection that dropped during the handshake is no sign-in page.
-        if (e.droppedByNetwork()) ProbeAnswer.None else ProbeAnswer.InterceptedTls
+        when {
+            e.causes().any { it is CertificateExpiredException || it is CertificateNotYetValidException } ->
+                ProbeAnswer.WrongDate
+            // A connection that dropped during the handshake is no sign-in page.
+            e.causes().any {
+                it is SocketException || it is EOFException || it is SocketTimeoutException
+            } -> ProbeAnswer.None
+            else -> ProbeAnswer.InterceptedTls
+        }
     } catch (_: IOException) {
         ProbeAnswer.None
     } catch (_: RuntimeException) {
@@ -116,10 +169,7 @@ internal fun headBlocking(url: String, timeoutMs: Int): ProbeAnswer {
     }
 }
 
-private fun Throwable.droppedByNetwork(): Boolean =
-    generateSequence(this) { it.cause }.take(8).any {
-        it is SocketException || it is java.io.EOFException || it is java.net.SocketTimeoutException
-    }
+private fun Throwable.causes(): Sequence<Throwable> = generateSequence(this) { it.cause }.take(8)
 
 /** In the foreground while any activity is started. */
 internal class ForegroundWatcher(

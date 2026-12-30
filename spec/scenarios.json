@@ -1,5 +1,5 @@
 {
-  "about": "How the connection banner must behave. Every engine (Kotlin, Dart) runs all of these. 'server' and 'internet' say how a check is answered from then on: {status, ms}, {fail: 'none' | 'tls', ms} or {hang: true}. Steps run in order; 'wait' moves the clock. 'checks' counts requests to the server so far.",
+  "about": "How the connection banner must behave. Every engine (Kotlin, Dart) runs all of these. 'server' and 'internet' say how a check is answered from then on: {status, ms}, {fail: 'none' | 'tls' | 'date' (a certificate out of its dates), ms} or {hang: true}. 'network' is what the phone reports: false (none), 'wifi', 'mobile', 'vpn', 'app_blocked' (this app may not use the network), or true (a network of unknown kind, as before the first report). 'internet' answers for both internet checks, unless 'secondInternet' is given for the second. The random part of a delay is left out. Steps run in order; 'wait' moves the clock. 'checks' counts requests to the server so far.",
   "scenarios": [
     {
       "name": "healthy connection shows nothing",
@@ -88,6 +88,230 @@
       "steps": [
         {"wait": 1000},
         {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
+      ]
+    },
+    {
+      "name": "mobile data without internet, as with no data left",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "Wi-Fi without internet",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "wifi_no_internet"}}
+      ]
+    },
+    {
+      "name": "a broken secure connection on mobile data is no Wi-Fi sign-in",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"fail": "tls", "ms": 100},
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "the mobile operator's own page is no Wi-Fi sign-in",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"status": 302, "ms": 100},
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "a sign-in page on Wi-Fi",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"status": 302, "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
+      ]
+    },
+    {
+      "name": "the banner follows the network while offline",
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"server": {"fail": "none", "ms": 100}, "internet": {"fail": "none", "ms": 100}},
+        {"network": false},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "offline"}},
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "wifi_no_internet"}},
+        {"dismiss": true},
+        {"wait": 6000},
+        {"expect": {"status": "disconnected", "banner": null}},
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet", "reconnects": 0}},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}},
+        {"wait": 5200},
+        {"expect": {"status": "connected", "banner": "back_online", "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "a gateway without its server is a server problem",
+      "server": {"status": 503, "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable", "banner": "server_unreachable"}}
+      ]
+    },
+    {
+      "name": "a VPN without internet",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "vpn"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "vpn_no_internet"}}
+      ]
+    },
+    {
+      "name": "a broken secure connection on a VPN is no Wi-Fi sign-in",
+      "server": {"fail": "tls", "ms": 100},
+      "internet": {"fail": "tls", "ms": 100},
+      "steps": [
+        {"network": "vpn"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "vpn_no_internet"}}
+      ]
+    },
+    {
+      "name": "this app may not use the network",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "app_blocked"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "app_blocked"}}
+      ]
+    },
+    {
+      "name": "being blocked is believed only after a check",
+      "steps": [
+        {"wait": 1000},
+        {"network": "app_blocked"},
+        {"expect": {"status": "connected", "banner": null}},
+        {"wait": 500},
+        {"expect": {"status": "connected", "banner": null, "reconnects": 0}}
+      ]
+    },
+    {
+      "name": "a wrong clock breaks every secure connection",
+      "server": {"fail": "date", "ms": 100},
+      "internet": {"fail": "date", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "wrong_clock"}}
+      ]
+    },
+    {
+      "name": "only the server's certificate is out of date",
+      "server": {"fail": "date", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable", "banner": "server_unreachable"}}
+      ]
+    },
+    {
+      "name": "one internet check is blocked where the internet works",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "secondInternet": {"status": 204, "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable", "banner": "server_unreachable"}}
+      ]
+    },
+    {
+      "name": "no data left, but the operator keeps one site open",
+      "server": {"fail": "none", "ms": 100},
+      "secondInternet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "a sign-in page answers for a server without https",
+      "config": {"serverUrl": "http://api.example.com"},
+      "server": {"status": 302, "ms": 100},
+      "internet": {"status": 302, "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
+      ]
+    },
+    {
+      "name": "a server without https may redirect",
+      "config": {"serverUrl": "http://api.example.com"},
+      "server": {"status": 301, "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "connected", "banner": null}}
+      ]
+    },
+    {
+      "name": "a check that waited long needs no second one",
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 200},
+        {"server": {"fail": "none", "ms": 6000}, "internet": {"fail": "none", "ms": 6000}},
+        {"apiFailure": true},
+        {"wait": 8000},
+        {"expect": {"status": "connected", "banner": null}},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "checks of a server that stays down get rarer",
+      "server": {"fail": "none", "ms": 100},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "server_unreachable", "checks": 2}},
+        {"wait": 4600},
+        {"expect": {"checks": 3}},
+        {"wait": 7000},
+        {"expect": {"checks": 3}},
+        {"wait": 800},
+        {"expect": {"checks": 4}},
+        {"wait": 60000},
+        {"expect": {"checks": 7}}
+      ]
+    },
+    {
+      "name": "a network change in the background waits for the foreground",
+      "steps": [
+        {"wait": 1000},
+        {"background": true},
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"checks": 1}},
+        {"foreground": true},
+        {"wait": 200},
+        {"expect": {"checks": 2, "status": "connected"}}
       ]
     },
     {

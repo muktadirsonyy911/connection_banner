@@ -85,6 +85,18 @@ void main() {
     }
   });
 
+  test("the app's own offline look serves Wi-Fi and mobile data too", () {
+    const BannerText own = (title: 'Hors ligne', message: '');
+    const BannerText wifi = (title: 'Wi-Fi', message: '');
+    const BannerStyle style = BannerStyle(
+      texts: {BannerKind.offline: own, BannerKind.wifiNoInternet: wifi},
+      colors: {BannerKind.offline: Color(0xFF000001)},
+    );
+    expect(style.textOf(BannerKind.mobileNoInternet, 'en'), own);
+    expect(style.textOf(BannerKind.wifiNoInternet, 'en'), wifi);
+    expect(style.colorOf(BannerKind.wifiNoInternet), const Color(0xFF000001));
+  });
+
   testWidgets('shows, retries, closes and slides away', (tester) async {
     await tester.pumpWidget(_app());
     expect(find.text('No internet connection'), findsNothing);

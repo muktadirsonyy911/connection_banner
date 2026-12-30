@@ -31,6 +31,7 @@ final class ConnectionBannerTests: XCTestCase {
         let ours = ConnectionOptions().core(serverURL: nil)
         let core = ConnectionCore.ConnectionConfig(serverUrl: nil)
         XCTAssertEqual(ours.internetCheckUrl, core.internetCheckUrl)
+        XCTAssertEqual(ours.secondCheckUrl, core.secondCheckUrl)
         XCTAssertEqual(ours.probeTimeoutMs, core.probeTimeoutMs)
         XCTAssertEqual(ours.connectedIntervalMs, core.connectedIntervalMs)
         XCTAssertEqual(ours.slowIntervalMs, core.slowIntervalMs)
@@ -48,6 +49,15 @@ final class ConnectionBannerTests: XCTestCase {
         XCTAssertEqual(style.text(for: .offline).title, "ইন্টারনেট সংযোগ নেই")
         style.texts[.offline] = ("No net", "Try later")
         XCTAssertEqual(style.text(for: .offline).title, "No net")
+        XCTAssertEqual(style.text(for: .wifiNoInternet).title, "No net")
+        style.texts[.wifiNoInternet] = ("Wi-Fi", "")
+        XCTAssertEqual(style.text(for: .wifiNoInternet).title, "Wi-Fi")
+    }
+
+    func testEveryKindHasAnIcon() {
+        for kind in BannerKind.allCases {
+            XCTAssertNotNil(UIImage(systemName: kind.symbol), kind.symbol)
+        }
     }
 
     func testNetworkFailures() {
@@ -63,6 +73,7 @@ final class ConnectionBannerTests: XCTestCase {
     func testRealMonitorSeesAnUnreachableServer() async throws {
         let config = ConnectionCore.ConnectionConfig(serverUrl: "http://127.0.0.1:9")
         config.internetCheckUrl = "http://127.0.0.1:9"
+        config.secondCheckUrl = nil
         let monitor = IosConnectionMonitor.shared.create(config: config)
         monitor.start()
         defer { monitor.stop() }

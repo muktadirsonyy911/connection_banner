@@ -14,9 +14,22 @@ export type ConnectionStatus =
   | 'captive_portal'
   | 'disconnected';
 
-/** `back_online` shows briefly after an outage the user could have noticed. */
+/**
+ * - `offline`: joined to no network.
+ * - `mobile_no_internet`: mobile data is on but leads nowhere: often no data left, or a weak signal.
+ * - `wifi_no_internet`: joined to a Wi-Fi network that has no internet itself.
+ * - `vpn_no_internet`: connected through a VPN that leads nowhere.
+ * - `app_blocked`: the user or the system keeps this app off the network.
+ * - `wrong_clock`: the phone's date or time is wrong, so no secure connection works.
+ * - `back_online`: shows briefly after an outage the user could have noticed.
+ */
 export type BannerType =
   | 'offline'
+  | 'mobile_no_internet'
+  | 'wifi_no_internet'
+  | 'vpn_no_internet'
+  | 'app_blocked'
+  | 'wrong_clock'
   | 'server_unreachable'
   | 'captive_portal'
   | 'slow'
@@ -36,10 +49,16 @@ export interface ConnectionConfig {
   serverUrl?: string;
   /** Must answer 204 when the internet works. */
   internetCheckUrl?: string;
+  /**
+   * Asked together with `internetCheckUrl`, for networks where one of the two is blocked. Must
+   * answer 204 too. Null asks only the first.
+   */
+  secondCheckUrl?: string | null;
   /** How long one step of a check (connect, or read) may take. */
   probeTimeoutMs?: number;
   connectedIntervalMs?: number;
   slowIntervalMs?: number;
+  /** While the server stays down this grows, to at most 30 s. */
   problemIntervalMs?: number;
   /** A check slower than this means "slow"; one within `recoverWithinMs` ends it. */
   slowAfterMs?: number;

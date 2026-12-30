@@ -1,5 +1,14 @@
 import { ConnectionMonitor } from './monitor';
 
+/** An error page is still an answer, unless it comes from a gateway whose server is down. */
+function report(status: number | undefined, tookMs: number): void {
+  if (status === 502 || status === 503 || status === 504) {
+    ConnectionMonitor.reportNetworkFailure();
+  } else {
+    ConnectionMonitor.reportServerAnswered(tookMs);
+  }
+}
+
 /**
  * `fetch` that also tells the monitor what each call saw. Never changes the
  * call. Use it for calls to the app's own server only: another site being
@@ -10,7 +19,7 @@ export function watchFetch(inner: typeof fetch = fetch): typeof fetch {
     const startedAt = Date.now();
     try {
       const response = await inner(...args);
-      ConnectionMonitor.reportServerAnswered(Date.now() - startedAt);
+      report(response.status, Date.now() - startedAt);
       return response;
     } catch (error) {
       // An abort is the app's own doing.
@@ -44,11 +53,9 @@ const NETWORK_CODES = ['ERR_NETWORK', 'ECONNABORTED', 'ETIMEDOUT'];
  */
 export function watchAxios(axios: AxiosLike): () => void {
   const startTimes = new WeakMap<object, number>();
-  const answered = (config: object | undefined) => {
+  const answered = (config: object | undefined, status?: number) => {
     const startedAt = config && startTimes.get(config);
-    if (startedAt !== undefined) {
-      ConnectionMonitor.reportServerAnswered(Date.now() - startedAt);
-    }
+    if (startedAt !== undefined) report(status, Date.now() - startedAt);
   };
   const request = axios.interceptors.request.use((config) => {
     startTimes.set(config, Date.now());
@@ -56,12 +63,11 @@ export function watchAxios(axios: AxiosLike): () => void {
   });
   const response = axios.interceptors.response.use(
     (answer) => {
-      answered(answer.config);
+      answered(answer.config, answer.status);
       return answer;
     },
     (error) => {
-      // An error page is still an answer: the server is reachable.
-      if (error?.response) answered(error.config);
+      if (error?.response) answered(error.config, error.response.status);
       else if (NETWORK_CODES.includes(error?.code)) {
         ConnectionMonitor.reportNetworkFailure();
       }

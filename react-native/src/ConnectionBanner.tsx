@@ -15,10 +15,15 @@ import {
   type BannerType,
   type ConnectionConfig,
 } from './monitor';
-import { COLORS, wordsFor, type BannerStyle } from './style';
+import { COLORS, own, wordsFor, type BannerStyle } from './style';
 
 const ICONS = {
   offline: require('./icons/offline.png'),
+  mobile_no_internet: require('./icons/mobile.png'),
+  wifi_no_internet: require('./icons/wifi.png'),
+  vpn_no_internet: require('./icons/vpn.png'),
+  app_blocked: require('./icons/blocked.png'),
+  wrong_clock: require('./icons/clock.png'),
   server_unreachable: require('./icons/server.png'),
   captive_portal: require('./icons/portal.png'),
   slow: require('./icons/slow.png'),
@@ -123,7 +128,7 @@ function Banner({
   bannerStyle: BannerStyle;
 }) {
   const words = wordsFor(bannerStyle.language);
-  const { title, message } = bannerStyle.texts?.[type] ?? words.texts[type];
+  const { title, message } = own(bannerStyle.texts, type) ?? words.texts[type];
   const canRetry = type !== 'slow' && type !== 'back_online';
   const canDismiss =
     (bannerStyle.dismissible ?? true) && type !== 'back_online';
@@ -132,7 +137,7 @@ function Banner({
       style={[
         styles.banner,
         {
-          backgroundColor: bannerStyle.colors?.[type] ?? COLORS[type],
+          backgroundColor: own(bannerStyle.colors, type) ?? COLORS[type],
           paddingTop: topInset + 4,
         },
       ]}

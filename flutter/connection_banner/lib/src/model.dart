@@ -28,7 +28,24 @@ enum ConnectionStatus {
 
 /// What the banner says.
 enum BannerKind {
+  /// Joined to no network.
   offline('offline', canRetry: true),
+
+  /// Mobile data is on but leads nowhere: often no data left, or a weak
+  /// signal.
+  mobileNoInternet('mobile_no_internet', canRetry: true),
+
+  /// Joined to a Wi-Fi network that has no internet itself.
+  wifiNoInternet('wifi_no_internet', canRetry: true),
+
+  /// Connected through a VPN that leads nowhere.
+  vpnNoInternet('vpn_no_internet', canRetry: true),
+
+  /// The user or the system keeps this app off the network.
+  appBlocked('app_blocked', canRetry: true),
+
+  /// The phone's date or time is wrong, so no secure connection works.
+  wrongClock('wrong_clock', canRetry: true),
   serverUnreachable('server_unreachable', canRetry: true),
   captivePortal('captive_portal', canRetry: true),
   slow('slow', canRetry: false),
@@ -98,6 +115,7 @@ class ConnectionConfig {
   const ConnectionConfig({
     this.serverUrl,
     this.internetCheckUrl = 'https://www.gstatic.com/generate_204',
+    this.secondCheckUrl = 'https://cp.cloudflare.com/generate_204',
     this.probeTimeout = const Duration(seconds: 6),
     this.connectedInterval = const Duration(seconds: 45),
     this.slowInterval = const Duration(seconds: 20),
@@ -115,10 +133,15 @@ class ConnectionConfig {
   /// Must answer 204 when the internet works.
   final String internetCheckUrl;
 
+  /// Asked together with [internetCheckUrl], for networks where one of the two
+  /// is blocked. Must answer 204 too. Null asks only the first.
+  final String? secondCheckUrl;
+
   /// How long one step of a check (connect, or read) may take.
   final Duration probeTimeout;
 
-  /// Time between checks while connected, slow, or in trouble.
+  /// Time between checks while connected, slow, or in trouble. While the
+  /// server stays down the last one grows, to at most 30 s.
   final Duration connectedInterval;
   final Duration slowInterval;
   final Duration problemInterval;
@@ -142,6 +165,7 @@ class ConnectionConfig {
   Map<String, Object?> toMap() => {
     'serverUrl': serverUrl,
     'internetCheckUrl': internetCheckUrl,
+    'secondCheckUrl': secondCheckUrl,
     'probeTimeoutMs': probeTimeout.inMilliseconds,
     'connectedIntervalMs': connectedInterval.inMilliseconds,
     'slowIntervalMs': slowInterval.inMilliseconds,

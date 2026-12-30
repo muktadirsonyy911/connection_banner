@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0
+
+New: the banner says why there is no internet: `mobile_no_internet`,
+`wifi_no_internet`, `vpn_no_internet`, `app_blocked` and `wrong_clock`.
+The status is still `disconnected`. Your own words and colour for `offline` serve them all, until you
+set their own.
+
+New: `secondCheckUrl`. When your server doesn't answer, Cloudflare's connectivity check is now asked
+next to Google's, for networks where one is blocked. Null turns it off.
+
+Fixed:
+- On mobile data the banner could ask for a Wi-Fi sign-in.
+- 502, 503 and 504 now count as "can't reach the server".
+- On a very weak network the banner comes in about half the time or less.
+- No checks in the background after a network change.
+
+Changed: while your server stays down, checks get rarer, up to 30 s apart. Clearer built-in messages.
+A `renderBanner` that lists every banner needs the five new ones.
+
 ## 0.1.1
 
 Changed: the banner's title takes one line. The message still takes up to two.

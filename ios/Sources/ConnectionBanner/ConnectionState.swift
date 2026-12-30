@@ -19,18 +19,45 @@ public enum ConnectionStatus: String, Sendable {
 
 /// What the banner says.
 public enum BannerKind: String, CaseIterable, Sendable {
+    /// Joined to no network.
     case offline
+    /// Mobile data is on but leads nowhere: often no data left, or a weak signal.
+    case mobileNoInternet = "mobile_no_internet"
+    /// Joined to a Wi-Fi network that has no internet itself.
+    case wifiNoInternet = "wifi_no_internet"
+    /// Connected through a VPN that leads nowhere.
+    case vpnNoInternet = "vpn_no_internet"
+    /// The user or the system keeps this app off the network.
+    case appBlocked = "app_blocked"
+    /// The phone's date or time is wrong, so no secure connection works.
+    case wrongClock = "wrong_clock"
     case serverUnreachable = "server_unreachable"
     case captivePortal = "captive_portal"
     case slow
     /// Shown briefly after an outage the user could have noticed.
     case backOnline = "back_online"
 
+    /// Your words and colour for `offline` serve every other reason for no internet too, until you
+    /// set their own.
+    var fallback: BannerKind? {
+        switch self {
+        case .mobileNoInternet, .wifiNoInternet, .vpnNoInternet, .appBlocked, .wrongClock:
+            return .offline
+        default:
+            return nil
+        }
+    }
+
     var canRetry: Bool { self != .slow && self != .backOnline }
 
     var symbol: String {
         switch self {
         case .offline: return "wifi.slash"
+        case .mobileNoInternet: return "antenna.radiowaves.left.and.right"
+        case .wifiNoInternet: return "wifi.exclamationmark"
+        case .vpnNoInternet: return "lock.shield"
+        case .appBlocked: return "nosign"
+        case .wrongClock: return "clock"
         case .serverUnreachable: return "exclamationmark.icloud"
         case .captivePortal: return "person.badge.key"
         case .slow: return "tortoise"
@@ -41,6 +68,11 @@ public enum BannerKind: String, CaseIterable, Sendable {
     var core: ConnectionCore.BannerType {
         switch self {
         case .offline: return .offline
+        case .mobileNoInternet: return .mobileNoInternet
+        case .wifiNoInternet: return .wifiNoInternet
+        case .vpnNoInternet: return .vpnNoInternet
+        case .appBlocked: return .appBlocked
+        case .wrongClock: return .wrongClock
         case .serverUnreachable: return .serverUnreachable
         case .captivePortal: return .captivePortal
         case .slow: return .slow
@@ -69,9 +101,13 @@ extension ConnectionState {
 public struct ConnectionOptions: Sendable {
     /// Must answer 204 when the internet works.
     public var internetCheckURL = "https://www.gstatic.com/generate_204"
+    /// Asked together with `internetCheckURL`, for networks where one of the two is blocked. Must
+    /// answer 204 too. Nil asks only the first.
+    public var secondCheckURL: String? = "https://cp.cloudflare.com/generate_204"
     public var probeTimeout = 6.0
     public var connectedInterval = 45.0
     public var slowInterval = 20.0
+    /// While the server stays down this grows, to at most 30.
     public var problemInterval = 5.0
     /// A check slower than this means "slow"; one within `recoverWithin` ends it.
     public var slowAfter = 2.5
@@ -88,6 +124,7 @@ public struct ConnectionOptions: Sendable {
         func ms(_ seconds: Double) -> Int64 { Int64(seconds * 1000) }
         let config = ConnectionCore.ConnectionConfig(serverUrl: serverURL)
         config.internetCheckUrl = internetCheckURL
+        config.secondCheckUrl = secondCheckURL
         config.probeTimeoutMs = ms(probeTimeout)
         config.connectedIntervalMs = ms(connectedInterval)
         config.slowIntervalMs = ms(slowInterval)

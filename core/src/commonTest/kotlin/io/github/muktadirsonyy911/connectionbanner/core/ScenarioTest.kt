@@ -48,9 +48,19 @@ class ScenarioTest {
             phone.setWorld(step)
             step.forEach { (key, value) ->
                 when (key) {
-                    "server", "internet" -> Unit
+                    "server", "internet", "secondInternet" -> Unit
                     "wait" -> phone.advance(value.jsonPrimitive.long)
-                    "network" -> phone.onNetwork(value.jsonPrimitive.boolean)
+                    "network" -> phone.onNetwork(
+                        when (value.jsonPrimitive.content) {
+                            "false" -> NetworkType.NONE
+                            "true" -> NetworkType.OTHER
+                            "wifi" -> NetworkType.WIFI
+                            "mobile" -> NetworkType.MOBILE
+                            "vpn" -> NetworkType.VPN
+                            "app_blocked" -> NetworkType.APP_BLOCKED
+                            else -> error("Unknown network $value")
+                        },
+                    )
                     "background" -> phone.onForeground(false)
                     "foreground" -> phone.onForeground(true)
                     "apiAnswer" -> engine.apiAnswered(value.jsonPrimitive.long)
@@ -126,6 +136,18 @@ class ScenarioTest {
     }
 
     @Test
+    fun ownOfflineLookServesTheOtherNoInternetBanners() {
+        val texts = BannerTexts.english()
+            .set(BannerType.WIFI_NO_INTERNET, "Wi-Fi", "w")
+            .set(BannerType.OFFLINE, "Hors ligne", "h")
+        assertEquals("Hors ligne", texts.title(BannerType.MOBILE_NO_INTERNET))
+        assertEquals("Wi-Fi", texts.title(BannerType.WIFI_NO_INTERNET))
+        val colors = BannerColors().apply { offline = 1; wifiNoInternet = 2 }
+        assertEquals(1, colors.of(BannerType.MOBILE_NO_INTERNET))
+        assertEquals(2, colors.of(BannerType.WIFI_NO_INTERNET))
+    }
+
+    @Test
     fun languageTags() {
         assertEquals("Retry", BannerTexts.forLanguage("fr").retry)
         assertEquals(BannerTexts.bangla().retry, BannerTexts.forLanguage("bn_BD").retry)
@@ -142,13 +164,16 @@ private class FakePlatform : Platform {
     private var server = Json.parseToJsonElement("""{"status":200,"ms":100}""").jsonObject
     private var internet = Json.parseToJsonElement("""{"status":204,"ms":100}""").jsonObject
 
+    private var secondInternet: JsonObject? = null
+
     var serverChecks = 0
-    lateinit var onNetwork: (Boolean) -> Unit
+    lateinit var onNetwork: (NetworkType) -> Unit
     lateinit var onForeground: (Boolean) -> Unit
 
     fun setWorld(step: JsonObject) {
         step["server"]?.let { server = it.jsonObject }
         step["internet"]?.let { internet = it.jsonObject }
+        step["secondInternet"]?.let { secondInternet = it.jsonObject }
     }
 
     fun advance(ms: Long) {
@@ -164,6 +189,8 @@ private class FakePlatform : Platform {
 
     override fun nowMs() = now
 
+    override fun random() = 0.5
+
     override fun schedule(delayMs: Long, action: () -> Unit): () -> Unit {
         val task = Task(now + delayMs, order++, action)
         tasks += task
@@ -173,19 +200,25 @@ private class FakePlatform : Platform {
     override fun onMain(action: () -> Unit) = action()
 
     override fun head(url: String, timeoutMs: Long, callback: (ProbeAnswer) -> Unit) {
-        val toServer = url == "https://api.example.com"
+        val defaults = ConnectionConfig()
+        val toServer = url != defaults.internetCheckUrl && url != defaults.secondCheckUrl
         if (toServer) serverChecks++
-        val world = if (toServer) server else internet
+        val world = when (url) {
+            defaults.internetCheckUrl -> internet
+            defaults.secondCheckUrl -> secondInternet ?: internet
+            else -> server
+        }
         if ("hang" in world) return
         val answer = when (world["fail"]?.jsonPrimitive?.content) {
             null -> ProbeAnswer.Status(world.getValue("status").jsonPrimitive.int)
             "tls" -> ProbeAnswer.InterceptedTls
+            "date" -> ProbeAnswer.WrongDate
             else -> ProbeAnswer.None
         }
         schedule(world.getValue("ms").jsonPrimitive.long) { callback(answer) }
     }
 
-    override fun startNetworkUpdates(onChange: (hasNetwork: Boolean) -> Unit) {
+    override fun startNetworkUpdates(onChange: (NetworkType) -> Unit) {
         onNetwork = onChange
     }
 

@@ -2,6 +2,8 @@
 
 Tells the user what is wrong with the connection, and loads failed screens again when it is back.
 
+<img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
+
 ## Start
 
 React Native 0.80 or later, with the New Architecture.
@@ -30,18 +32,28 @@ airplane mode to see the banner. It has native code, so Expo Go can't run it.
 
 ## What it tells apart
 
-| Status | Meaning |
-|---|---|
-| `connected` | The server answers quickly |
-| `slow` | The server answers, but slowly |
-| `server_unreachable` | The internet works, but your server doesn't answer |
-| `captive_portal` | The Wi-Fi needs a sign-in page first |
-| `disconnected` | No internet |
+| Status | Banner | Meaning |
+|---|---|---|
+| `connected` | | The server answers quickly |
+| `slow` | `slow` | The server answers, but slowly |
+| `server_unreachable` | `server_unreachable` | The internet works, but your server doesn't answer |
+| `captive_portal` | `captive_portal` | The Wi-Fi needs a sign-in page first |
+| `disconnected` | `offline` | The phone has no network |
+| `disconnected` | `mobile_no_internet` | Mobile data is on but has no internet: often no data left, or a weak signal |
+| `disconnected` | `wifi_no_internet` | Wi-Fi is connected but has no internet |
+| `disconnected` | `vpn_no_internet` | A VPN is on but has no internet |
+| `disconnected` | `app_blocked` | The user or the system keeps this app off the network |
+| `disconnected` | `wrong_clock` | The phone's date or time is wrong, so no secure connection works |
+
+A phone can't tell an app how much data is left, so the mobile data banner asks the user to check it.
 
 It checks your server with a light `HEAD` request: every 45 s while all is well, every 5 s during a
-problem, never in the background. If your server doesn't answer, it asks Google's connectivity
-check, to tell "server down" from "no internet". The phone's own network events and your API calls
-make it react at once.
+problem (slowly rarer, up to 30 s, while your server stays down), never in the background. If your
+server doesn't answer, it asks Google's and Cloudflare's connectivity checks, to tell "server down"
+from "no internet". The phone's own network events and your API calls make it react at once.
+
+Give it an `https` address: without it, a Wi-Fi sign-in page can pass for your server. An error page
+counts as an answer, except 502, 503 and 504: those come from a gateway whose server is down.
 
 ## Optional
 

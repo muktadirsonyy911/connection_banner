@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+Changed: 502, 503 and 504 make the banner check the server at once.
+
 ## 0.1.1
 
 No changes. Released together with `connection_banner` 0.1.1.

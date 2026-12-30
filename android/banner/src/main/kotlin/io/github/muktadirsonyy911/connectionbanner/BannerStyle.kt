@@ -29,6 +29,11 @@ public class BannerStyle {
 public val BannerType.iconRes: Int
     get() = when (this) {
         BannerType.OFFLINE -> R.drawable.connection_banner_offline
+        BannerType.MOBILE_NO_INTERNET -> R.drawable.connection_banner_mobile
+        BannerType.WIFI_NO_INTERNET -> R.drawable.connection_banner_wifi
+        BannerType.VPN_NO_INTERNET -> R.drawable.connection_banner_vpn
+        BannerType.APP_BLOCKED -> R.drawable.connection_banner_blocked
+        BannerType.WRONG_CLOCK -> R.drawable.connection_banner_clock
         BannerType.SERVER_UNREACHABLE -> R.drawable.connection_banner_server
         BannerType.CAPTIVE_PORTAL -> R.drawable.connection_banner_portal
         BannerType.SLOW -> R.drawable.connection_banner_slow

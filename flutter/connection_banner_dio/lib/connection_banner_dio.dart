@@ -27,24 +27,27 @@ class ConnectionInterceptor extends Interceptor {
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
-    _answered(response.requestOptions);
+    _answered(response);
     handler.next(response);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response != null) {
-      // An error page is still an answer: the server is reachable.
-      _answered(err.requestOptions);
+    if (err.response case final Response<dynamic> response) {
+      _answered(response);
     } else if (isNetworkFailure(err)) {
       ConnectionMonitor.instance.reportNetworkFailure();
     }
     handler.next(err);
   }
 
-  static void _answered(RequestOptions options) {
-    final Object? watch = options.extra.remove(_key);
-    if (watch is Stopwatch) {
+  /// An error page is still an answer, unless it comes from a gateway whose
+  /// server is down.
+  static void _answered(Response<dynamic> response) {
+    final Object? watch = response.requestOptions.extra.remove(_key);
+    if (const {502, 503, 504}.contains(response.statusCode)) {
+      ConnectionMonitor.instance.reportNetworkFailure();
+    } else if (watch is Stopwatch) {
       ConnectionMonitor.instance.reportServerAnswered(watch.elapsed);
     }
   }

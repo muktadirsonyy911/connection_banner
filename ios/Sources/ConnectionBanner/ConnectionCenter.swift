@@ -77,9 +77,14 @@ public extension URLSession {
         let start = ProcessInfo.processInfo.systemUptime
         do {
             let result = try await data(for: request)
-            ConnectionCenter.shared.reportServerAnswered(
-                after: ProcessInfo.processInfo.systemUptime - start
-            )
+            if let code = (result.1 as? HTTPURLResponse)?.statusCode, 502...504 ~= code {
+                // A gateway whose server is down.
+                ConnectionCenter.shared.reportNetworkFailure()
+            } else {
+                ConnectionCenter.shared.reportServerAnswered(
+                    after: ProcessInfo.processInfo.systemUptime - start
+                )
+            }
             return result
         } catch {
             ConnectionCenter.shared.report(error)
