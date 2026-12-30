@@ -3,6 +3,10 @@ description: Tells apart offline, slow, server down and Wi-Fi sign-in, shows a b
 version: 0.1.1
 repository: https://github.com/muktadirsonyy911/connection_banner
 
+screenshots:
+  - description: The ten banners, one for each connection problem and one for back online.
+    path: screenshots/banners.png
+
 environment:
   sdk: ^3.9.0
   flutter: '>=3.35.0'
