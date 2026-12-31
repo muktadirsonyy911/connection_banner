@@ -55,9 +55,9 @@ counts as an answer, except 502, 503 and 504: those come from a gateway whose se
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:0.1.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:0.1.0")  // optional
-implementation("io.github.muktadirsonyy911:connection-banner-compose:0.1.0") // optional
+implementation("io.github.muktadirsonyy911:connection-banner:0.2.0")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:0.2.0")  // optional
+implementation("io.github.muktadirsonyy911:connection-banner-compose:0.2.0") // optional
 ```
 
 One line shows the banner in every activity, with Views or Compose:

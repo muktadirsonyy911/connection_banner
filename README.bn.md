@@ -48,9 +48,9 @@ Install করুন, তারপর নিজের সার্ভারে�
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:0.1.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:0.1.0")  // ঐচ্ছিক
-implementation("io.github.muktadirsonyy911:connection-banner-compose:0.1.0") // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner:0.2.0")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:0.2.0")  // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner-compose:0.2.0") // ঐচ্ছিক
 ```
 
 `Application.onCreate`-এ এক লাইন লিখলেই সব activity-তে ব্যানার আসবে। Kotlin আর Java-তে প্রায় একই:
