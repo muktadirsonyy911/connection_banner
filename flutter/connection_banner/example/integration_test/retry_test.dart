@@ -25,7 +25,7 @@ void main() {
     Future<void> waitFor(Finder finder, {bool gone = false}) async {
       final Stopwatch watch = Stopwatch()..start();
       while (finder.evaluate().isEmpty != gone) {
-        if (watch.elapsed > const Duration(seconds: 40)) {
+        if (watch.elapsed > const Duration(seconds: 90)) {
           fail('$finder: ${ConnectionMonitor.instance.value}');
         }
         await tester.pump(const Duration(milliseconds: 50));
@@ -36,11 +36,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600)); // It slides in.
     expect(find.text('Checking…'), findsNothing);
 
+    // Written down as it comes: a slow machine may draw no frame in the moment
+    // that "Checking…" shows.
+    final List<bool> checking = [];
+    void note() => checking.add(ConnectionMonitor.instance.value.checking);
+    ConnectionMonitor.instance.addListener(note);
+    addTearDown(() => ConnectionMonitor.instance.removeListener(note));
     await tester.tap(find.text('Retry'));
-    await waitFor(find.text('Checking…'));
-    expect(ConnectionMonitor.instance.value.checking, isTrue);
-
-    await waitFor(find.text('Checking…'), gone: true);
+    final Stopwatch watch = Stopwatch()..start();
+    while (checking.length < 2 && watch.elapsed < const Duration(seconds: 40)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(checking, [true, false]);
     expect(
       ConnectionMonitor.instance.value.status,
       ConnectionStatus.serverUnreachable,

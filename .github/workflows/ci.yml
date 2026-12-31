@@ -77,7 +77,13 @@ jobs:
       - run: |
           device=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$device" && xcrun simctl bootstatus "$device"
-          flutter test integration_test -d "$device"
+          if ! flutter test integration_test -d "$device" --reporter expanded > "$RUNNER_TEMP/test.log" 2>&1; then
+            # As annotations, so the reason shows on the run's page.
+            grep -vE '^\s*$|^#[0-9]|^══' "$RUNNER_TEMP/test.log" | tail -25 | head -9 | sed 's/^/::error::/'
+            tail -100 "$RUNNER_TEMP/test.log"
+            exit 1
+          fi
+          tail -1 "$RUNNER_TEMP/test.log"
         working-directory: flutter/connection_banner/example
 
   react-native:
