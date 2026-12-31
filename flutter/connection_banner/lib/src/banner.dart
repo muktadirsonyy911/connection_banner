@@ -112,12 +112,18 @@ class _ConnectionBannerState extends State<ConnectionBanner> {
       duration: const Duration(milliseconds: 300),
       layoutBuilder: (current, previous) =>
           Stack(alignment: edge, children: [...previous, ?current]),
-      transitionBuilder: (child, animation) => SlideTransition(
-        position: Tween(begin: Offset(0, edge.y), end: Offset.zero).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-        ),
-        child: child,
-      ),
+      transitionBuilder: (child, animation) => _lessMotion(context)
+          ? FadeTransition(opacity: animation, child: child)
+          : SlideTransition(
+              position: Tween(begin: Offset(0, edge.y), end: Offset.zero)
+                  .animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+              child: child,
+            ),
       child: switch (info.banner) {
         null => const SizedBox(width: double.infinity),
         final BannerKind kind => KeyedSubtree(
@@ -130,6 +136,11 @@ class _ConnectionBannerState extends State<ConnectionBanner> {
     ),
   );
 }
+
+/// The phone's own setting. MediaQuery has Android's; iOS has a flag of its own.
+bool _lessMotion(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ||
+    View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
 
 /// Sits above the app's Navigator, so nothing in it may need an Overlay.
 class _Banner extends StatelessWidget {
@@ -161,6 +172,10 @@ class _Banner extends StatelessWidget {
         )
         .merge(style.titleStyle);
     final TextStyle messageStyle = base.merge(style.messageStyle);
+    final bool settings = style.settingsButton && kind.hasSettings;
+    final String button = settings
+        ? style.settingsOf(language)
+        : style.retryOf(language);
     return GestureDetector(
       // Taps must not reach the screen underneath.
       behavior: HitTestBehavior.opaque,
@@ -213,10 +228,12 @@ class _Banner extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (kind.canRetry)
+                if (settings || kind.canRetry)
                   _Tap(
-                    label: style.retryOf(language),
-                    onTap: ConnectionMonitor.instance.checkNow,
+                    label: button,
+                    onTap: settings
+                        ? () => ConnectionMonitor.instance.openSettings(kind)
+                        : ConnectionMonitor.instance.checkNow,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       // Large text must leave room for the message.
@@ -224,10 +241,7 @@ class _Banner extends StatelessWidget {
                         constraints: const BoxConstraints(maxWidth: 96),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            style.retryOf(language),
-                            style: titleStyle,
-                          ),
+                          child: Text(button, style: titleStyle),
                         ),
                       ),
                     ),

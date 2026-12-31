@@ -6,6 +6,7 @@ export {
 export { useConnection, useOnReconnect } from './hooks';
 export {
   ConnectionMonitor,
+  hasSettings,
   type BannerType,
   type ConnectionConfig,
   type ConnectionState,

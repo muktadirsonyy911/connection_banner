@@ -31,6 +31,12 @@ RCT_EXPORT_MODULE(ConnectionBanner)
   [_monitor checkNow];
 }
 
+- (void)openSettings:(NSString *)banner
+{
+  ConnectionCoreBannerType *type = [ConnectionCoreBannerType.companion ofWireName:banner];
+  if (type) [_monitor openSettingsType:type];
+}
+
 - (void)dismissBanner
 {
   [_monitor dismissBanner];

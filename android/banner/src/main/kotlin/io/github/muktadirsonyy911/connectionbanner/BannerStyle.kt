@@ -18,7 +18,7 @@ public class BannerStyle {
     public var typeface: Typeface? = null
 
     /**
-     * Text appearances (`R.style...`) for the title with the "Retry" label, and for the message:
+     * Text appearances (`R.style...`) for the title with the button, and for the message:
      * size, colour, weight and font. 0 keeps the built-in look. [typeface] wins over their font.
      */
     public var titleTextAppearance: Int = 0
@@ -26,6 +26,12 @@ public class BannerStyle {
 
     /** Whether the user may close the banner. */
     public var dismissible: Boolean = true
+
+    /**
+     * Whether a banner that the phone's settings can fix has a "Settings" button, in the place of
+     * "Retry". The connection is checked again when the user comes back.
+     */
+    public var settingsButton: Boolean = true
 
     /** At the bottom, the banner moves above the keyboard while that is open. */
     public var position: BannerPosition = BannerPosition.TOP

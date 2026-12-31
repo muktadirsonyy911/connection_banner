@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Dimensions,
   Image,
@@ -15,6 +16,7 @@ import Native from './NativeConnectionBanner';
 import { useConnection } from './hooks';
 import {
   ConnectionMonitor,
+  hasSettings,
   type BannerType,
   type ConnectionConfig,
 } from './monitor';
@@ -80,6 +82,7 @@ function BannerSlot({
   const atBottom = bannerStyle.position === 'bottom';
   const inset = useInset(atBottom);
   const keyboard = useKeyboard(atBottom);
+  const lessMotion = useLessMotion();
   const offset = bannerStyle.bottomOffset ?? 0;
   // How far above the bottom of the screen the banner sits.
   const lift = atBottom ? Math.max(keyboard, offset > 0 ? offset + inset : 0) : 0;
@@ -123,7 +126,7 @@ function BannerSlot({
       ]}
     >
       <Animated.View
-        style={{ transform: [{ translateY }] }}
+        style={lessMotion ? { opacity: slide } : { transform: [{ translateY }] }}
         onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
       >
         {renderBanner ? (
@@ -154,6 +157,7 @@ function Banner({
 }) {
   const words = wordsFor(bannerStyle.language);
   const { title, message } = own(bannerStyle.texts, type) ?? words.texts[type];
+  const settings = (bannerStyle.settingsButton ?? true) && hasSettings(type);
   const canRetry = type !== 'slow' && type !== 'back_online';
   const canDismiss =
     (bannerStyle.dismissible ?? true) && type !== 'back_online';
@@ -188,18 +192,24 @@ function Banner({
           {message}
         </Text>
       </View>
-      {canRetry && (
+      {(settings || canRetry) && (
         <Pressable
           accessibilityRole="button"
-          onPress={ConnectionMonitor.checkNow}
-          style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+          onPress={
+            settings
+              ? () => ConnectionMonitor.openSettings(type)
+              : ConnectionMonitor.checkNow
+          }
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
           <Text
             style={[styles.title, bannerStyle.titleStyle]}
             numberOfLines={1}
             adjustsFontSizeToFit
           >
-            {bannerStyle.retryLabel ?? words.retry}
+            {settings
+              ? (bannerStyle.settingsLabel ?? words.settings)
+              : (bannerStyle.retryLabel ?? words.retry)}
           </Text>
         </Pressable>
       )}
@@ -215,6 +225,24 @@ function Banner({
       )}
     </View>
   );
+}
+
+/** The phone's own setting for less motion: the banner fades in place then. */
+function useLessMotion(): boolean {
+  const [less, setLess] = useState(false);
+  useEffect(() => {
+    let current = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (value) => current && setLess(value),
+      () => {},
+    );
+    const change = AccessibilityInfo.addEventListener('reduceMotionChanged', setLess);
+    return () => {
+      current = false;
+      change.remove();
+    };
+  }, []);
+  return less;
 }
 
 /** The system's bar or notch over that edge of the content; asked again when the phone turns. */
@@ -292,7 +320,7 @@ const styles = StyleSheet.create({
   texts: { flex: 1, marginHorizontal: 12, marginVertical: 4 },
   title: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
   message: { color: 'rgba(255,255,255,0.9)', fontSize: 12 },
-  retry: {
+  button: {
     minHeight: 48,
     maxWidth: 120,
     paddingHorizontal: 12,

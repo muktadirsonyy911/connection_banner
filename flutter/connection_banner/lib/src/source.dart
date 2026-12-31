@@ -10,6 +10,7 @@ abstract class ConnectionSource {
 
   void start(ConnectionConfig config, void Function(ConnectionInfo) onInfo);
   void checkNow();
+  void openSettings(BannerKind kind);
   void dismissBanner();
   void reportNetworkFailure();
   void reportServerAnswered(Duration took);
@@ -31,6 +32,9 @@ class NativeConnectionSource implements ConnectionSource {
 
   @override
   void checkNow() => _send('checkNow');
+
+  @override
+  void openSettings(BannerKind kind) => _send('openSettings', kind.wireName);
 
   @override
   void dismissBanner() => _send('dismissBanner');

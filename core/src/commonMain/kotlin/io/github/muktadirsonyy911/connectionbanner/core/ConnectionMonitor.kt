@@ -45,6 +45,14 @@ public class ConnectionMonitor internal constructor(
     /** Checks the connection now (the banner's "Retry"). */
     public fun checkNow(): Unit = platform.onMain { engine.check() }
 
+    /**
+     * Opens the phone's settings page that can fix [type] (the banner's "Settings"). Does nothing
+     * if there is none: see [BannerType.hasSettings].
+     */
+    public fun openSettings(type: BannerType): Unit = platform.onMain {
+        if (type.hasSettings) platform.openSettings(type)
+    }
+
     /** Hides the banner until the status changes. */
     public fun dismissBanner(): Unit = platform.onMain { engine.dismiss() }
 

@@ -10,6 +10,7 @@ export type NativeState = {
 export interface Spec extends TurboModule {
   start(config: CodegenTypes.UnsafeObject): void;
   checkNow(): void;
+  openSettings(banner: string): void;
   dismissBanner(): void;
   reportNetworkFailure(): void;
   reportServerAnswered(tookMs: number): void;

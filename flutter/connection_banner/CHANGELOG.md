@@ -10,6 +10,14 @@ set their own.
 New: `BannerStyle.position` puts the banner at the top or the bottom, and `bottomOffset` keeps it above
 the app's own bottom bar.
 
+New: a "Settings" button in place of "Retry" where the phone's settings can fix the problem. It opens the
+right page: six banners on Android, `appBlocked` on an iPhone. `BannerStyle.settingsButton` turns it
+off, and `ConnectionMonitor.openSettings` opens the page from your own screen.
+
+New: `ConnectionConfig.hiddenBanners` names banners never to show.
+
+New: the banner fades in place if the user has turned animations down on the phone.
+
 New: `secondCheckUrl`. When your server doesn't answer, Cloudflare's connectivity check is now asked
 next to Google's, for networks where one is blocked. Null turns it off.
 

@@ -279,15 +279,21 @@ class ConnectionEngine {
   }
 
   BannerKind? get _banner {
-    if (_showBackOnline && _status.isOnline) return BannerKind.backOnline;
+    final Set<BannerKind> hidden = _config.hiddenBanners;
+    if (_showBackOnline &&
+        _status.isOnline &&
+        !hidden.contains(BannerKind.backOnline)) {
+      return BannerKind.backOnline;
+    }
     if (_dismissed) return null;
-    return switch (_status) {
+    final BannerKind? banner = switch (_status) {
       ConnectionStatus.connected => null,
       ConnectionStatus.slow => _config.showSlowBanner ? BannerKind.slow : null,
       ConnectionStatus.serverUnreachable => BannerKind.serverUnreachable,
       ConnectionStatus.captivePortal => BannerKind.captivePortal,
       ConnectionStatus.disconnected => _offlineBanner,
     };
+    return hidden.contains(banner) ? null : banner;
   }
 
   BannerKind get _bannerWithoutInternet => switch (_network) {

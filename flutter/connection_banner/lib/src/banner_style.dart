@@ -13,6 +13,7 @@ class BannerStyle {
   const BannerStyle({
     this.texts = const {},
     this.retryLabel,
+    this.settingsLabel,
     this.dismissLabel,
     this.languageCode,
     this.colors = const {},
@@ -20,6 +21,7 @@ class BannerStyle {
     this.titleStyle = const TextStyle(),
     this.messageStyle = const TextStyle(),
     this.dismissible = true,
+    this.settingsButton = true,
     this.position = BannerPosition.top,
     this.bottomOffset = 0,
   }) : assert(bottomOffset >= 0);
@@ -27,6 +29,7 @@ class BannerStyle {
   /// Replaces the words of some banners.
   final Map<BannerKind, BannerText> texts;
   final String? retryLabel;
+  final String? settingsLabel;
   final String? dismissLabel;
 
   /// Language of the built-in words ("bn" or "en"); null follows the app.
@@ -39,7 +42,7 @@ class BannerStyle {
   /// 2 larger than this, and semi-bold.
   final TextStyle textStyle;
 
-  /// Merged into the title (one line) and the "Retry" label, after [textStyle].
+  /// Merged into the title (one line) and the button, after [textStyle].
   final TextStyle titleStyle;
 
   /// Merged into the message (up to two lines), after [textStyle].
@@ -47,6 +50,11 @@ class BannerStyle {
 
   /// Whether the user may close the banner.
   final bool dismissible;
+
+  /// Whether a banner that the phone's settings can fix has a "Settings"
+  /// button, in the place of "Retry". The connection is checked again when the
+  /// user comes back.
+  final bool settingsButton;
 
   /// At the bottom, the banner moves above the keyboard while that is open.
   final BannerPosition position;
@@ -60,6 +68,9 @@ class BannerStyle {
       texts[kind] ?? texts[_fallback(kind)] ?? _words(language).texts[kind]!;
 
   String retryOf(String language) => retryLabel ?? _words(language).retry;
+
+  String settingsOf(String language) =>
+      settingsLabel ?? _words(language).settings;
 
   String dismissOf(String language) => dismissLabel ?? _words(language).dismiss;
 
@@ -97,6 +108,7 @@ class BannerStyle {
 typedef _Words = ({
   Map<BannerKind, BannerText> texts,
   String retry,
+  String settings,
   String dismiss,
 });
 
@@ -149,6 +161,7 @@ const _Words _english = (
     ),
   },
   retry: 'Retry',
+  settings: 'Settings',
   dismiss: 'Dismiss',
 );
 
@@ -197,5 +210,6 @@ const _Words _bangla = (
     ),
   },
   retry: 'আবার চেষ্টা',
+  settings: 'সেটিংস',
   dismiss: 'বন্ধ করুন',
 );

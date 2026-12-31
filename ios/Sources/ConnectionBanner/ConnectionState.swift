@@ -50,6 +50,9 @@ public enum BannerKind: String, CaseIterable, Sendable {
 
     var canRetry: Bool { self != .slow && self != .backOnline }
 
+    /// Whether the app's page in Settings can fix it. iOS lets an app open no other page.
+    var hasSettings: Bool { self == .appBlocked }
+
     var symbol: String {
         switch self {
         case .offline: return "wifi.slash"
@@ -115,6 +118,9 @@ public struct ConnectionOptions: Sendable {
     /// "Slow" too when the median of the last API answers is above this.
     public var apiSlowAfter = 6.0
     public var showSlowBanner = true
+    /// Banners never to show, such as `.backOnline`. Each is hidden on its own, and the status
+    /// still tells what is wrong.
+    public var hiddenBanners: Set<BannerKind> = []
     public var backOnlineDuration = 2.5
     public var minOutageForBackOnline = 2.0
 
@@ -133,6 +139,7 @@ public struct ConnectionOptions: Sendable {
         config.recoverWithinMs = ms(recoverWithin)
         config.apiSlowAfterMs = ms(apiSlowAfter)
         config.showSlowBanner = showSlowBanner
+        config.hiddenBanners = Set(hiddenBanners.map(\.core))
         config.backOnlineDurationMs = ms(backOnlineDuration)
         config.minOutageForBackOnlineMs = ms(minOutageForBackOnline)
         return config

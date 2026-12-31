@@ -228,7 +228,8 @@ internal class ConnectionEngine(
     }
 
     private fun banner(): BannerType? = when {
-        showBackOnline && status.isOnline -> BannerType.BACK_ONLINE
+        showBackOnline && status.isOnline && BannerType.BACK_ONLINE !in config.hiddenBanners ->
+            BannerType.BACK_ONLINE
         dismissed -> null
         else -> when (status) {
             ConnectionStatus.CONNECTED -> null
@@ -236,7 +237,7 @@ internal class ConnectionEngine(
             ConnectionStatus.SERVER_UNREACHABLE -> BannerType.SERVER_UNREACHABLE
             ConnectionStatus.CAPTIVE_PORTAL -> BannerType.CAPTIVE_PORTAL
             ConnectionStatus.DISCONNECTED -> offlineBanner
-        }
+        }?.takeUnless { it in config.hiddenBanners }
     }
 
     private fun bannerWithoutInternet(): BannerType = when (network) {

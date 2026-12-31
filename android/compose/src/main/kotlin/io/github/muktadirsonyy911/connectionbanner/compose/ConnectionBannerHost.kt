@@ -105,8 +105,11 @@ public fun OnReconnect(
  * [ConnectionBanner.startMonitor]; with [ConnectionBanner.install] every activity has a banner
  * already, Compose ones too.
  *
- * [fontFamily] sets the font of all the text. [titleStyle] (also for "Retry") and [messageStyle]
+ * [fontFamily] sets the font of all the text. [titleStyle] (also for the button) and [messageStyle]
  * are merged over the built-in look.
+ *
+ * With [settingsButton], a banner that the phone's settings can fix has a "Settings" button in the
+ * place of "Retry". The connection is checked again when the user comes back.
  *
  * A banner at the bottom moves above the keyboard while that is open. [bottomOffset] keeps it above
  * the app's own bottom bar: the height of that bar, without the phone's navigation bar. 80.dp for a
@@ -124,6 +127,7 @@ public fun ConnectionBannerHost(
     messageStyle: TextStyle = TextStyle.Default,
     position: BannerPosition = BannerPosition.TOP,
     bottomOffset: Dp = 0.dp,
+    settingsButton: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val state by rememberConnectionState(monitor)
@@ -150,6 +154,7 @@ public fun ConnectionBannerHost(
             label = "connection banner",
         ) { type ->
             if (type != null) {
+                val settings = settingsButton && type.hasSettings
                 Banner(
                     type = type,
                     atBottom = atBottom,
@@ -166,7 +171,12 @@ public fun ConnectionBannerHost(
                         fontSize = 12.sp,
                         fontFamily = fontFamily,
                     ).merge(messageStyle),
-                    onRetry = if (type.canRetry) monitor::checkNow else null,
+                    button = if (settings) words.settings else words.retry,
+                    onButton = when {
+                        settings -> ({ monitor.openSettings(type) })
+                        type.canRetry -> monitor::checkNow
+                        else -> null
+                    },
                     onDismiss = if (dismissible && type != BannerType.BACK_ONLINE) {
                         monitor::dismissBanner
                     } else {
@@ -195,7 +205,8 @@ private fun Banner(
     color: Color,
     titleStyle: TextStyle,
     messageStyle: TextStyle,
-    onRetry: (() -> Unit)?,
+    button: String,
+    onButton: (() -> Unit)?,
     onDismiss: (() -> Unit)?,
 ) {
     Row(
@@ -239,15 +250,15 @@ private fun Banner(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (onRetry != null) {
+        if (onButton != null) {
             Box(
                 Modifier
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onRetry)
+                    .clickable(role = Role.Button, onClick = onButton)
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { BasicText(texts.retry, style = titleStyle, maxLines = 1) }
+            ) { BasicText(button, style = titleStyle, maxLines = 1) }
         }
         if (onDismiss != null) {
             Image(

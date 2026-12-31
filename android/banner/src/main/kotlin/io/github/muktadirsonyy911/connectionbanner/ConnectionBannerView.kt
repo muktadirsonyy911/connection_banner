@@ -62,12 +62,11 @@ public class ConnectionBannerView @JvmOverloads constructor(
     }
     private val title = label(14f, Color.WHITE, lines = 1)
     private val message = label(12f, 0xE6FFFFFF.toInt(), lines = 2)
-    private val retry = label(14f, Color.WHITE, lines = 1).apply {
+    private val button = label(14f, Color.WHITE, lines = 1).apply {
         gravity = Gravity.CENTER
         minHeight = dp(48)
         setPadding(dp(12), 0, dp(12), 0)
         background = ripple()
-        setOnClickListener { monitor?.checkNow() }
     }
     private val close = ImageView(context).apply {
         setImageResource(closeIconRes)
@@ -92,7 +91,7 @@ public class ConnectionBannerView @JvmOverloads constructor(
                 bottomMargin = dp(4)
             },
         )
-        addView(retry)
+        addView(button)
         addView(close, LinearLayout.LayoutParams(dp(48), dp(48)))
     }
 
@@ -227,9 +226,13 @@ public class ConnectionBannerView @JvmOverloads constructor(
         message.text = texts.message(type)
         setLook(title, style.titleTextAppearance, Typeface.BOLD)
         setLook(message, style.messageTextAppearance, Typeface.NORMAL)
-        retry.text = texts.retry
-        setLook(retry, style.titleTextAppearance, Typeface.BOLD)
-        retry.visibility = if (type.canRetry) VISIBLE else GONE
+        val settings = style.settingsButton && type.hasSettings
+        button.text = if (settings) texts.settings else texts.retry
+        button.setOnClickListener {
+            if (settings) monitor?.openSettings(type) else monitor?.checkNow()
+        }
+        setLook(button, style.titleTextAppearance, Typeface.BOLD)
+        button.visibility = if (settings || type.canRetry) VISIBLE else GONE
         close.contentDescription = texts.dismiss
         close.visibility =
             if (style.dismissible && type != BannerType.BACK_ONLINE) VISIBLE else GONE

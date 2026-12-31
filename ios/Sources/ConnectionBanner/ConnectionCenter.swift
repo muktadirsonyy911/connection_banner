@@ -37,6 +37,10 @@ public final class ConnectionCenter: ObservableObject {
     /// Checks the connection now (the banner's "Retry").
     public func checkNow() { monitor?.checkNow() }
 
+    /// Opens the app's page in Settings, if that can fix `kind`: only for `.appBlocked`, where it
+    /// has the switch for mobile data.
+    public func openSettings(for kind: BannerKind) { monitor?.openSettings(type: kind.core) }
+
     /// Hides the banner until the status changes.
     public func dismissBanner() { monitor?.dismissBanner() }
 

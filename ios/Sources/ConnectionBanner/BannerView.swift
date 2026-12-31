@@ -12,12 +12,15 @@ public struct BannerStyle {
     public var colors: [BannerKind: Color] = [:]
     /// Language of the built-in words ("bn", "en"); nil follows the app.
     public var language: String?
-    /// Font, size and weight of the title (one line) and the "Retry" label.
+    /// Font, size and weight of the title (one line) and the button.
     public var titleFont: Font = .subheadline.weight(.semibold)
     /// Font, size and weight of the message (up to two lines).
     public var messageFont: Font = .caption
     /// Whether the user may close the banner.
     public var dismissible = true
+    /// Whether a banner that Settings can fix has a "Settings" button, in the place of "Retry". The
+    /// connection is checked again when the user comes back.
+    public var settingsButton = true
     /// At the bottom, the banner moves above the keyboard while that is open.
     public var position = BannerPosition.top
     /// Keeps a `.bottom` banner above the app's own bottom bar: the height of that bar, without
@@ -40,6 +43,7 @@ public struct BannerStyle {
     }
 
     var retry: String { builtIn.retry }
+    var settings: String { builtIn.settings }
     var dismiss: String { builtIn.dismiss }
 
     func color(for kind: BannerKind) -> Color {
@@ -91,6 +95,7 @@ struct BannerSlot: View {
     let style: BannerStyle
     var onFrame: (CGRect) -> Void = { _ in }
     @State private var keyboard: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The safe area moves the banner above the keyboard; the app's bar is behind that then.
     private var lift: CGFloat {
@@ -104,10 +109,16 @@ struct BannerSlot: View {
                     kind: kind,
                     style: style,
                     onRetry: center.checkNow,
+                    onSettings: { center.openSettings(for: kind) },
                     onDismiss: center.dismissBanner
                 )
                 .id(kind)
-                .transition(.move(edge: style.position == .top ? .top : .bottom).combined(with: .opacity))
+                .transition(
+                    reduceMotion
+                        ? .opacity
+                        : .move(edge: style.position == .top ? .top : .bottom)
+                            .combined(with: .opacity)
+                )
             }
         }
         .animation(.easeOut(duration: 0.3), value: center.state.banner)
@@ -132,10 +143,12 @@ struct BannerView: View {
     let kind: BannerKind
     let style: BannerStyle
     let onRetry: () -> Void
+    let onSettings: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
         let text = style.text(for: kind)
+        let settings = style.settingsButton && kind.hasSettings
         HStack(spacing: 0) {
             Image(systemName: kind.symbol)
                 .font(.system(size: 15, weight: .semibold))
@@ -150,9 +163,9 @@ struct BannerView: View {
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            if kind.canRetry {
-                Button(action: onRetry) {
-                    Text(style.retry)
+            if settings || kind.canRetry {
+                Button(action: settings ? onSettings : onRetry) {
+                    Text(settings ? style.settings : style.retry)
                         .font(style.titleFont)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)

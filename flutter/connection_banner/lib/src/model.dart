@@ -60,6 +60,24 @@ enum BannerKind {
 
   /// Whether a check by hand makes sense.
   final bool canRetry;
+
+  /// Whether this phone has a settings page that can fix it, for
+  /// `ConnectionMonitor.openSettings`. An iPhone app can open only its own page.
+  bool get hasSettings =>
+      !kIsWeb &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android => switch (this) {
+          offline ||
+          wifiNoInternet ||
+          vpnNoInternet ||
+          appBlocked ||
+          wrongClock ||
+          captivePortal => true,
+          _ => false,
+        },
+        TargetPlatform.iOS => this == appBlocked,
+        _ => false,
+      };
 }
 
 /// The connection right now. (Not `ConnectionState`: Flutter has one already.)
@@ -124,6 +142,7 @@ class ConnectionConfig {
     this.recoverWithin = const Duration(milliseconds: 1200),
     this.apiSlowAfter = const Duration(seconds: 6),
     this.showSlowBanner = true,
+    this.hiddenBanners = const {},
     this.backOnlineDuration = const Duration(milliseconds: 2500),
     this.minOutageForBackOnline = const Duration(seconds: 2),
   });
@@ -157,6 +176,10 @@ class ConnectionConfig {
   /// Whether a slow connection shows a banner.
   final bool showSlowBanner;
 
+  /// Banners never to show, such as [BannerKind.backOnline]. Each is hidden on
+  /// its own, and the status still tells what is wrong.
+  final Set<BannerKind> hiddenBanners;
+
   /// How long "Back online" stays, and how long an outage must last for it.
   final Duration backOnlineDuration;
   final Duration minOutageForBackOnline;
@@ -174,6 +197,7 @@ class ConnectionConfig {
     'recoverWithinMs': recoverWithin.inMilliseconds,
     'apiSlowAfterMs': apiSlowAfter.inMilliseconds,
     'showSlowBanner': showSlowBanner,
+    'hiddenBanners': [for (final kind in hiddenBanners) kind.wireName],
     'backOnlineDurationMs': backOnlineDuration.inMilliseconds,
     'minOutageForBackOnlineMs': minOutageForBackOnline.inMilliseconds,
   };

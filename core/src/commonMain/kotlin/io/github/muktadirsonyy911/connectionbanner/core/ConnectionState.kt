@@ -1,5 +1,7 @@
 package io.github.muktadirsonyy911.connectionbanner.core
 
+import kotlin.jvm.JvmStatic
+
 /** What the app can reach right now. [wireName] is the name used by every platform's bridge. */
 public enum class ConnectionStatus(public val wireName: String) {
     /** The server answers quickly. */
@@ -47,7 +49,22 @@ public enum class BannerType(public val wireName: String, public val canRetry: B
 
     /** Shown briefly after an outage the user could have noticed. */
     BACK_ONLINE("back_online", false),
+    ;
+
+    /**
+     * Whether this phone has a settings page that can fix it, for
+     * [ConnectionMonitor.openSettings]. An iPhone app can open only its own page.
+     */
+    public val hasSettings: Boolean get() = this in settingsBanners
+
+    public companion object {
+        /** The banner of that [wireName], or null. */
+        @JvmStatic
+        public fun of(wireName: String): BannerType? = entries.find { it.wireName == wireName }
+    }
 }
+
+internal expect val settingsBanners: Set<BannerType>
 
 public data class ConnectionState(
     public val status: ConnectionStatus,

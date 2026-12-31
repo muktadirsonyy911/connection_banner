@@ -1,6 +1,13 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { Dimensions, Keyboard, StyleSheet, Text } from 'react-native';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  Keyboard,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 const mockNative = {
@@ -11,6 +18,7 @@ const mockNative = {
   }),
   start: jest.fn(),
   checkNow: jest.fn(),
+  openSettings: jest.fn(),
   dismissBanner: jest.fn(),
   reportNetworkFailure: jest.fn(),
   reportServerAnswered: jest.fn(),
@@ -28,6 +36,7 @@ jest.mock('../NativeConnectionBanner', () => ({
 
 import {
   ConnectionBannerProvider,
+  hasSettings,
   useConnection,
   useOnReconnect,
   watchAxios,
@@ -44,9 +53,10 @@ beforeEach(() => jest.clearAllMocks());
 test('words and colours match spec/banner.json', () => {
   expect(COLORS).toEqual(spec.colors);
   for (const language of ['en', 'bn']) {
-    const { retry, dismiss, ...texts } = spec.texts[language];
+    const { retry, settings, dismiss, ...texts } = spec.texts[language];
     const words = wordsFor(language);
     expect(words.retry).toBe(retry);
+    expect(words.settings).toBe(settings);
     expect(words.dismiss).toBe(dismiss);
     const ours = Object.fromEntries(
       Object.entries(words.texts).map(([k, v]) => [k, [v.title, v.message]]),
@@ -173,6 +183,55 @@ test('sits at the top or the bottom, clear of bars and keyboard', async () => {
   expect(await place({ position }, 300)).toEqual({ bottom: 300, paddingTop: 4, paddingBottom: 4 });
   expect(await place(raised, 300)).toEqual({ bottom: 300, paddingTop: 4, paddingBottom: 4 });
   listen.mockRestore();
+});
+
+test('opens the settings that can fix it, and fades for less motion', async () => {
+  const system = Platform.OS;
+  const banners = Object.keys(COLORS) as (keyof typeof COLORS)[];
+  for (const os of ['android', 'ios'] as const) {
+    Platform.OS = os;
+    expect(banners.filter(hasSettings).sort()).toEqual([...spec.settings[os]].sort());
+  }
+  Platform.OS = system;
+
+  const show = async (bannerStyle: object) => {
+    let tree!: ReactTestRenderer;
+    await act(async () => {
+      tree = create(
+        <ConnectionBannerProvider bannerStyle={{ language: 'en', ...bannerStyle }}>
+          <Text>App</Text>
+        </ConnectionBannerProvider>,
+      );
+    });
+    await act(async () =>
+      mockNative.emit({ status: 'disconnected', banner: 'app_blocked', reconnectCount: 0 }),
+    );
+    return tree;
+  };
+  const press = (tree: ReactTestRenderer, label: string) =>
+    tree.root
+      .findAll(
+        (node) =>
+          typeof node.props.onPress === 'function' &&
+          node.findAll((n) => n.props.children === label).length > 0,
+      )[0]!
+      .props.onPress();
+
+  let tree = await show({});
+  expect(JSON.stringify(tree.toJSON())).toContain('translateY');
+  press(tree, 'Settings');
+  expect(mockNative.openSettings).toHaveBeenCalledWith('app_blocked');
+  await act(async () => tree.unmount());
+
+  const less = jest
+    .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+    .mockResolvedValue(true);
+  tree = await show({ settingsButton: false });
+  expect(JSON.stringify(tree.toJSON())).not.toContain('translateY');
+  press(tree, 'Retry');
+  expect(mockNative.checkNow).toHaveBeenCalledTimes(1);
+  await act(async () => tree.unmount());
+  less.mockRestore();
 });
 
 test('watchFetch reports answers and failures, not aborts', async () => {

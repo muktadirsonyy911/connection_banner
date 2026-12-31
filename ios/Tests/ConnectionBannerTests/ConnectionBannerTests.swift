@@ -14,6 +14,7 @@ final class ConnectionBannerTests: XCTestCase {
             let mapped = BannerKind(rawValue: type.wireName)
             XCTAssertEqual(mapped?.core, type)
             XCTAssertEqual(mapped?.canRetry, type.canRetry)
+            XCTAssertEqual(mapped?.hasSettings, type.hasSettings)
         }
         XCTAssertEqual(Int(ConnectionCore.BannerType.entries.count), BannerKind.allCases.count)
     }
@@ -22,10 +23,12 @@ final class ConnectionBannerTests: XCTestCase {
         var options = ConnectionOptions()
         options.slowAfter = 1.5
         options.showSlowBanner = false
+        options.hiddenBanners = [.backOnline, .wrongClock]
         let config = options.core(serverURL: "https://api.example.com")
         XCTAssertEqual(config.serverUrl, "https://api.example.com")
         XCTAssertEqual(config.slowAfterMs, 1500)
         XCTAssertFalse(config.showSlowBanner)
+        XCTAssertEqual(config.hiddenBanners, [.backOnline, .wrongClock])
     }
 
     func testDefaultsMatchTheCore() {

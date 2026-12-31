@@ -93,6 +93,18 @@ To move the banner to the bottom, set `position: 'bottom'` in `bannerStyle`. If 
 add its height, without the home indicator: `bottomOffset: 49`. The banner moves above the keyboard
 while that is open.
 
+If the phone's settings can fix the problem, the button says "Settings" in place of "Retry" and opens
+the right page; the connection is checked again when the user comes back. On Android these are `offline`,
+`wifi_no_internet`, `vpn_no_internet`, `app_blocked`, `wrong_clock` and `captive_portal`. On an iPhone it is
+only `app_blocked`, as iOS lets an app open only its own page. For "Retry" everywhere, set
+`settingsButton: false` in `bannerStyle`. From your own banner or screen, call
+`ConnectionMonitor.openSettings(banner)` where `hasSettings(banner)` is true.
+
+To hide some banners, name them in `config`: `hiddenBanners: ['slow', 'back_online']`. The status still
+tells what is wrong.
+
+If the user has turned animations down on the phone, the banner fades in place.
+
 A React Native `Modal` covers the banner.
 
 Android, iOS and Flutter: https://github.com/muktadirsonyy911/connection_banner

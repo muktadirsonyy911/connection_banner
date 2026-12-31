@@ -27,6 +27,11 @@ class ConnectionMonitor extends ChangeNotifier
   /// Checks the connection now (the banner's "Retry").
   void checkNow() => ConnectionSource.instance.checkNow();
 
+  /// Opens the phone's settings page that can fix [kind] (the banner's
+  /// "Settings"). Does nothing if there is none: see [BannerKind.hasSettings].
+  void openSettings(BannerKind kind) =>
+      ConnectionSource.instance.openSettings(kind);
+
   /// Hides the banner until the status changes.
   void dismissBanner() => ConnectionSource.instance.dismissBanner();
 

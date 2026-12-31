@@ -12,15 +12,22 @@ export interface BannerStyle {
   /** Replaces the words of some banners. */
   texts?: Partial<Record<BannerType, BannerText>>;
   retryLabel?: string;
+  settingsLabel?: string;
   dismissLabel?: string;
   /** Replaces the colours of some banners. Text and icons are white. */
   colors?: Partial<Record<BannerType, string>>;
-  /** The title (one line) and the "Retry" label: `fontFamily`, `fontSize`... */
+  /** The title (one line) and the button: `fontFamily`, `fontSize`... */
   titleStyle?: TextStyle;
   /** The message (up to two lines). */
   messageStyle?: TextStyle;
   /** Whether the user may close the banner. Default true. */
   dismissible?: boolean;
+  /**
+   * Whether a banner that the phone's settings can fix has a "Settings" button, in
+   * the place of "Retry". The connection is checked again when the user comes back.
+   * Default true.
+   */
+  settingsButton?: boolean;
   /**
    * The edge of the screen the banner sits at. Default "top". At the bottom it
    * moves above the keyboard while that is open.
@@ -37,6 +44,7 @@ export interface BannerStyle {
 interface Words {
   texts: Record<BannerType, BannerText>;
   retry: string;
+  settings: string;
   dismiss: string;
 }
 
@@ -105,6 +113,7 @@ const ENGLISH: Words = {
     },
   },
   retry: 'Retry',
+  settings: 'Settings',
   dismiss: 'Dismiss',
 };
 
@@ -160,6 +169,7 @@ const BANGLA: Words = {
     },
   },
   retry: 'আবার চেষ্টা',
+  settings: 'সেটিংস',
   dismiss: 'বন্ধ করুন',
 };
 

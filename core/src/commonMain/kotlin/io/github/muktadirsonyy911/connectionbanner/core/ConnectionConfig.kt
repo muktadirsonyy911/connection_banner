@@ -40,6 +40,12 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
     /** Whether a slow connection shows a banner. */
     public var showSlowBanner: Boolean = true
 
+    /**
+     * Banners never to show, such as [BannerType.BACK_ONLINE]. Each is hidden on its own, and the
+     * status still tells what is wrong.
+     */
+    public var hiddenBanners: Set<BannerType> = emptySet()
+
     /** How long "Back online" stays, and how long an outage must last for it to show. */
     public var backOnlineDurationMs: Long = 2_500
     public var minOutageForBackOnlineMs: Long = 2_000
@@ -57,6 +63,7 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
             recoverWithinMs = from.recoverWithinMs
             apiSlowAfterMs = from.apiSlowAfterMs
             showSlowBanner = from.showSlowBanner
+            hiddenBanners = from.hiddenBanners.toSet()
             backOnlineDurationMs = from.backOnlineDurationMs
             minOutageForBackOnlineMs = from.minOutageForBackOnlineMs
         }
@@ -81,6 +88,9 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
                 recoverWithinMs = ms("recoverWithinMs", recoverWithinMs)
                 apiSlowAfterMs = ms("apiSlowAfterMs", apiSlowAfterMs)
                 showSlowBanner = map["showSlowBanner"] as? Boolean ?: showSlowBanner
+                (map["hiddenBanners"] as? Iterable<*>)?.let { names ->
+                    hiddenBanners = names.mapNotNull { BannerType.of(it.toString()) }.toSet()
+                }
                 backOnlineDurationMs = ms("backOnlineDurationMs", backOnlineDurationMs)
                 minOutageForBackOnlineMs =
                     ms("minOutageForBackOnlineMs", minOutageForBackOnlineMs)

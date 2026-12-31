@@ -146,6 +146,13 @@ style: const BannerStyle(
 
 At the bottom it moves above the keyboard while that is open.
 
+**The "Settings" button.** If the phone's settings can fix the problem, the button opens the right page
+in place of "Retry", and the connection is checked again when the user comes back. On Android these are
+`offline`, `wifiNoInternet`, `vpnNoInternet`, `appBlocked`, `wrongClock` and `captivePortal`. On an iPhone
+it is only `appBlocked`, as iOS lets an app open only its own page. For "Retry" everywhere:
+`BannerStyle(settingsButton: false)`. From your own banner or screen, call
+`ConnectionMonitor.instance.openSettings(kind)` where `kind.hasSettings` is true.
+
 **Change the times, limits and check addresses** with `config`, in place of `serverUrl`:
 
 ```dart
@@ -153,13 +160,14 @@ ConnectionBanner.init(
   config: const ConnectionConfig(
     serverUrl: 'https://api.example.com',
     connectedInterval: Duration(minutes: 2),
-    showSlowBanner: false,
+    hiddenBanners: {BannerKind.slow, BannerKind.backOnline}, // never shown
   ),
 )
 ```
 
 ## Good to know
 
+- If the user has turned animations down on the phone, the banner fades in place.
 - Only the server's address is checked, not a path in it.
 - On the web the browser hides the answer's status and the kind of network, so a Wi-Fi sign-in page,
   or Wi-Fi without internet, shows as "no internet".

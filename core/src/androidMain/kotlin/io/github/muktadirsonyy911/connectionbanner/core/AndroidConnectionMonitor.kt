@@ -3,13 +3,16 @@ package io.github.muktadirsonyy911.connectionbanner.core
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import java.io.EOFException
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -119,6 +122,29 @@ internal class AndroidPlatform(private val app: Application) : Platform {
         activityCallbacks = ForegroundWatcher(onChange).also(app::registerActivityLifecycleCallbacks)
     }
 
+    override fun openSettings(type: BannerType) {
+        val page = when (type) {
+            // The page of a Wi-Fi network has its sign-in too.
+            BannerType.WIFI_NO_INTERNET, BannerType.CAPTIVE_PORTAL ->
+                Intent(Settings.ACTION_WIFI_SETTINGS)
+            BannerType.VPN_NO_INTERNET -> Intent(Settings.ACTION_VPN_SETTINGS)
+            BannerType.WRONG_CLOCK -> Intent(Settings.ACTION_DATE_SETTINGS)
+            BannerType.APP_BLOCKED -> Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", app.packageName, null),
+            )
+            else -> Intent(Settings.ACTION_WIRELESS_SETTINGS)
+        }
+        for (intent in listOf(page, Intent(Settings.ACTION_SETTINGS))) {
+            try {
+                app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (_: RuntimeException) {
+                // Some phones lack a page, or keep it closed to apps.
+            }
+        }
+    }
+
     override fun stop() {
         networkCallback?.let(connectivity::unregisterNetworkCallback)
         networkCallback = null
@@ -127,6 +153,15 @@ internal class AndroidPlatform(private val app: Application) : Platform {
         io.shutdown()
     }
 }
+
+internal actual val settingsBanners: Set<BannerType> = setOf(
+    BannerType.OFFLINE,
+    BannerType.WIFI_NO_INTERNET,
+    BannerType.VPN_NO_INTERNET,
+    BannerType.APP_BLOCKED,
+    BannerType.WRONG_CLOCK,
+    BannerType.CAPTIVE_PORTAL,
+)
 
 /** A VPN also names the network under it. */
 private fun typeOf(capabilities: NetworkCapabilities?): NetworkType = when {

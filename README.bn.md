@@ -130,4 +130,9 @@ watchAxios(axiosInstance);
 - ব্যানার থাকে উপরে। নিচে নিতে `position`-এ `bottom` দিন: Flutter ও iOS-এ `BannerStyle`-এ, React Native-এ
   `bannerStyle`-এ, Compose-এ `ConnectionBannerHost`-এ, Android-এ `BannerStyle`-এ `BannerPosition.BOTTOM`। অ্যাপের নিচে মেনু থাকলে
   তার উচ্চতা `bottomOffset`-এ দিন (Android-এ `bottomOffsetDp`), তাহলে ব্যানার মেনুর উপরে বসবে। Keyboard খুললে ব্যানার তার উপরে ওঠে।
+- যে সমস্যা ফোনের Settings থেকে ঠিক করা যায়, সেখানে "আবার চেষ্টা"-র বদলে "সেটিংস" বোতাম থাকে, আর চাপলে ঠিক পাতাটা
+  খোলে। iPhone-এ এটা শুধু "এই অ্যাপের ডেটা বন্ধ" ব্যানারে, কারণ iOS অ্যাপকে অন্য পাতা খুলতে দেয় না। না চাইলে
+  `settingsButton`-এ `false` দিন।
+- কোনো ব্যানার না চাইলে তার নাম `ConnectionConfig`-এর `hiddenBanners`-এ দিন (Swift-এ `ConnectionOptions`)।
+- ফোনে animation কমানো থাকলে ব্যানার পিছলে আসে না।
 - তৈরি লেখা বাংলা ও ইংরেজিতে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।

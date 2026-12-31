@@ -42,6 +42,9 @@ class ConnectionBannerWeb implements ConnectionSource {
   void checkNow() => _engine?.check();
 
   @override
+  void openSettings(BannerKind kind) {} // A page can't open them.
+
+  @override
   void dismissBanner() => _engine?.dismiss();
 
   @override

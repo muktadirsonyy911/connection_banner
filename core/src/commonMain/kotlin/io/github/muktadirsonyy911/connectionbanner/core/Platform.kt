@@ -47,5 +47,8 @@ internal interface Platform {
 
     fun startLifecycleUpdates(onChange: (foreground: Boolean) -> Unit)
 
+    /** Opens the settings page for one of [settingsBanners]. */
+    fun openSettings(type: BannerType)
+
     fun stop()
 }

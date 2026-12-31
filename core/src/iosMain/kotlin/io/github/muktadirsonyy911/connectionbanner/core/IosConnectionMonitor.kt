@@ -43,7 +43,9 @@ import platform.Network.nw_path_status_satisfied
 import platform.Network.nw_path_unsatisfied_reason_cellular_denied
 import platform.Network.nw_path_unsatisfied_reason_wifi_denied
 import platform.Network.nw_path_uses_interface_type
+import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
@@ -142,6 +144,11 @@ internal class IosPlatform : Platform {
         ) { action() }
     }
 
+    override fun openSettings(type: BannerType) {
+        val page = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
+        UIApplication.sharedApplication.openURL(page, emptyMap<Any?, Any>(), null)
+    }
+
     override fun stop() {
         pathMonitor?.let(::nw_path_monitor_cancel)
         pathMonitor = null
@@ -149,6 +156,9 @@ internal class IosPlatform : Platform {
         observers.clear()
     }
 }
+
+/** The app's own page has the switch for its mobile data. iOS opens no other page for an app. */
+internal actual val settingsBanners: Set<BannerType> = setOf(BannerType.APP_BLOCKED)
 
 private class HeadDelegate(
     private val callback: (ProbeAnswer) -> Unit,

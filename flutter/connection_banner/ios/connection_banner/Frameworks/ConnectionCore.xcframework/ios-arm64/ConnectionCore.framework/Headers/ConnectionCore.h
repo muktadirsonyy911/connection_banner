@@ -6,7 +6,7 @@
 #import <Foundation/NSString.h>
 #import <Foundation/NSValue.h>
 
-@class ConnectionCoreBannerTexts, ConnectionCoreBannerTextsCompanion, ConnectionCoreBannerType, ConnectionCoreConnectionConfig, ConnectionCoreConnectionConfigCompanion, ConnectionCoreConnectionMonitor, ConnectionCoreConnectionState, ConnectionCoreConnectionStatus, ConnectionCoreIosConnectionMonitor, ConnectionCoreKotlinArray<T>, ConnectionCoreKotlinEnum<E>, ConnectionCoreKotlinEnumCompanion;
+@class ConnectionCoreBannerTexts, ConnectionCoreBannerTextsCompanion, ConnectionCoreBannerType, ConnectionCoreBannerTypeCompanion, ConnectionCoreConnectionConfig, ConnectionCoreConnectionConfigCompanion, ConnectionCoreConnectionMonitor, ConnectionCoreConnectionState, ConnectionCoreConnectionStatus, ConnectionCoreIosConnectionMonitor, ConnectionCoreKotlinArray<T>, ConnectionCoreKotlinEnum<E>, ConnectionCoreKotlinEnumCompanion;
 
 @protocol ConnectionCoreConnectionListener, ConnectionCoreKotlinComparable, ConnectionCoreKotlinIterator;
 
@@ -186,6 +186,7 @@ __attribute__((swift_name("BannerTexts")))
 - (NSString *)titleType:(ConnectionCoreBannerType *)type __attribute__((swift_name("title(type:)")));
 @property NSString *dismiss __attribute__((swift_name("dismiss")));
 @property NSString *retry __attribute__((swift_name("retry")));
+@property NSString *settings __attribute__((swift_name("settings")));
 @end
 
 __attribute__((objc_subclassing_restricted))
@@ -230,6 +231,7 @@ __attribute__((swift_name("BannerType")))
 /** What the banner says. */
 + (instancetype)allocWithZone:(struct _NSZone *)zone __attribute__((unavailable));
 - (instancetype)initWithName:(NSString *)name ordinal:(int32_t)ordinal __attribute__((swift_name("init(name:ordinal:)"))) __attribute__((objc_designated_initializer)) __attribute__((unavailable));
+@property (class, readonly, getter=companion) ConnectionCoreBannerTypeCompanion *companion __attribute__((swift_name("companion")));
 @property (class, readonly) ConnectionCoreBannerType *offline __attribute__((swift_name("offline")));
 @property (class, readonly) ConnectionCoreBannerType *mobileNoInternet __attribute__((swift_name("mobileNoInternet")));
 @property (class, readonly) ConnectionCoreBannerType *wifiNoInternet __attribute__((swift_name("wifiNoInternet")));
@@ -243,7 +245,25 @@ __attribute__((swift_name("BannerType")))
 + (ConnectionCoreKotlinArray<ConnectionCoreBannerType *> *)values __attribute__((swift_name("values()")));
 @property (class, readonly) NSArray<ConnectionCoreBannerType *> *entries __attribute__((swift_name("entries")));
 @property (readonly) BOOL canRetry __attribute__((swift_name("canRetry")));
+
+/**
+ * Whether this phone has a settings page that can fix it, for
+ * [ConnectionMonitor.openSettings]. An iPhone app can open only its own page.
+ */
+@property (readonly) BOOL hasSettings __attribute__((swift_name("hasSettings")));
 @property (readonly) NSString *wireName __attribute__((swift_name("wireName")));
+@end
+
+__attribute__((objc_subclassing_restricted))
+__attribute__((swift_name("BannerType.Companion")))
+@interface ConnectionCoreBannerTypeCompanion : ConnectionCoreBase
++ (instancetype)alloc __attribute__((unavailable));
++ (instancetype)allocWithZone:(struct _NSZone *)zone __attribute__((unavailable));
++ (instancetype)companion __attribute__((swift_name("init()")));
+@property (class, readonly, getter=shared) ConnectionCoreBannerTypeCompanion *shared __attribute__((swift_name("shared")));
+
+/** The banner of that [wireName], or null. */
+- (ConnectionCoreBannerType * _Nullable)ofWireName:(NSString *)wireName __attribute__((swift_name("of(wireName:)")));
 @end
 
 
@@ -270,6 +290,12 @@ __attribute__((swift_name("ConnectionConfig")))
  * last one grows, to at most 30 s.
  */
 @property int64_t connectedIntervalMs __attribute__((swift_name("connectedIntervalMs")));
+
+/**
+ * Banners never to show, such as [BannerType.BACK_ONLINE]. Each is hidden on its own, and the
+ * status still tells what is wrong.
+ */
+@property NSSet<ConnectionCoreBannerType *> *hiddenBanners __attribute__((swift_name("hiddenBanners")));
 
 /** Must answer 204 with no body when the internet works. */
 @property NSString *internetCheckUrl __attribute__((swift_name("internetCheckUrl")));
@@ -337,6 +363,12 @@ __attribute__((swift_name("ConnectionMonitor")))
 
 /** Hides the banner until the status changes. */
 - (void)dismissBanner __attribute__((swift_name("dismissBanner()")));
+
+/**
+ * Opens the phone's settings page that can fix [type] (the banner's "Settings"). Does nothing
+ * if there is none: see [BannerType.hasSettings].
+ */
+- (void)openSettingsType:(ConnectionCoreBannerType *)type __attribute__((swift_name("openSettings(type:)")));
 - (void)removeListenerListener:(id<ConnectionCoreConnectionListener>)listener __attribute__((swift_name("removeListener(listener:)")));
 
 /** Tell it that an API call got no answer because of the network. */

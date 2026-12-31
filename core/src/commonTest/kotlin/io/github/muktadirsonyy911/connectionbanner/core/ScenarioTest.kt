@@ -36,6 +36,8 @@ class ScenarioTest {
             when (key) {
                 "serverUrl" -> config.serverUrl = value.jsonPrimitive.contentOrNull
                 "showSlowBanner" -> config.showSlowBanner = value.jsonPrimitive.boolean
+                "hiddenBanners" -> config.hiddenBanners =
+                    value.jsonArray.map { BannerType.of(it.jsonPrimitive.content)!! }.toSet()
                 else -> error("Unknown config $key")
             }
         }
@@ -107,8 +109,13 @@ class ScenarioTest {
                 assertEquals(message, texts.message(type))
             }
             assertEquals(want.getValue("retry").jsonPrimitive.content, texts.retry)
+            assertEquals(want.getValue("settings").jsonPrimitive.content, texts.settings)
             assertEquals(want.getValue("dismiss").jsonPrimitive.content, texts.dismiss)
         }
+        val settings = spec.getValue("settings").jsonObject.values.map { banners ->
+            banners.jsonArray.map { BannerType.of(it.jsonPrimitive.content) }.toSet()
+        }
+        assertTrue(settingsBanners in settings)
         val colors = spec.getValue("colors").jsonObject
         for (type in BannerType.entries) {
             val hex = colors.getValue(type.wireName).jsonPrimitive.content.removePrefix("#")
@@ -119,11 +126,17 @@ class ScenarioTest {
     @Test
     fun bridgeMaps() {
         val config = ConnectionConfig.fromMap(
-            mapOf("serverUrl" to "https://a.com", "slowAfterMs" to 1500, "showSlowBanner" to false),
+            mapOf(
+                "serverUrl" to "https://a.com",
+                "slowAfterMs" to 1500,
+                "showSlowBanner" to false,
+                "hiddenBanners" to listOf("back_online", "from_a_newer_version"),
+            ),
         )
         assertEquals("https://a.com", config.serverUrl)
         assertEquals(1500, config.slowAfterMs)
         assertEquals(false, config.showSlowBanner)
+        assertEquals(setOf(BannerType.BACK_ONLINE), config.hiddenBanners)
         assertEquals(45_000, config.connectedIntervalMs)
         assertEquals(
             mapOf("status" to "disconnected", "banner" to "offline", "reconnectCount" to 2),
@@ -225,6 +238,8 @@ private class FakePlatform : Platform {
     override fun startLifecycleUpdates(onChange: (foreground: Boolean) -> Unit) {
         onForeground = onChange
     }
+
+    override fun openSettings(type: BannerType) = Unit
 
     override fun stop() = Unit
 }

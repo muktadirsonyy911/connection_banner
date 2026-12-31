@@ -8,6 +8,7 @@ import android.view.WindowInsets;
 import androidx.annotation.NonNull;
 
 import io.github.muktadirsonyy911.connectionbanner.core.AndroidConnectionMonitor;
+import io.github.muktadirsonyy911.connectionbanner.core.BannerType;
 import io.github.muktadirsonyy911.connectionbanner.core.ConnectionConfig;
 import io.github.muktadirsonyy911.connectionbanner.core.ConnectionMonitor;
 import com.facebook.react.bridge.Arguments;
@@ -45,6 +46,12 @@ public class ConnectionBannerModule extends NativeConnectionBannerSpec {
     @Override
     public void checkNow() {
         if (monitor != null) monitor.checkNow();
+    }
+
+    @Override
+    public void openSettings(String banner) {
+        BannerType type = BannerType.of(banner);
+        if (monitor != null && type != null) monitor.openSettings(type);
     }
 
     @Override

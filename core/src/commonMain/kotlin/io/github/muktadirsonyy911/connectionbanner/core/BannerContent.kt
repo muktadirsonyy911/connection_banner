@@ -7,6 +7,7 @@ import kotlin.jvm.JvmStatic
 public class BannerTexts private constructor(
     private val byType: MutableMap<BannerType, Pair<String, String>>,
     public var retry: String,
+    public var settings: String,
     public var dismiss: String,
 ) {
     public fun title(type: BannerType): String = byType.getValue(type).first
@@ -83,6 +84,7 @@ public class BannerTexts private constructor(
                 BannerType.BACK_ONLINE to Pair("Back online", "Your connection has been restored."),
             ),
             retry = "Retry",
+            settings = "Settings",
             dismiss = "Dismiss",
         )
 
@@ -125,6 +127,7 @@ public class BannerTexts private constructor(
                 BannerType.BACK_ONLINE to Pair("আবার অনলাইনে", "আপনার সংযোগ ফিরে এসেছে।"),
             ),
             retry = "আবার চেষ্টা",
+            settings = "সেটিংস",
             dismiss = "বন্ধ করুন",
         )
     }

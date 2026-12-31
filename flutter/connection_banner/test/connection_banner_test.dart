@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:connection_banner/connection_banner.dart';
 import 'package:connection_banner/src/source.dart';
+import 'package:flutter/foundation.dart';
 // The package supports Flutter versions from before material_ui.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -18,6 +19,8 @@ class _FakeSource implements ConnectionSource {
       calls.add('start ${config.serverUrl}');
   @override
   void checkNow() => calls.add('checkNow');
+  @override
+  void openSettings(BannerKind kind) => calls.add('settings ${kind.name}');
   @override
   void dismissBanner() => calls.add('dismiss');
   @override
@@ -48,6 +51,8 @@ const ConnectionInfo _offline = ConnectionInfo(
   banner: BannerKind.offline,
 );
 
+const BannerStyle _retryOnly = BannerStyle(settingsButton: false);
+
 void main() {
   final ConnectionMonitor monitor = ConnectionMonitor.instance;
   final _FakeSource source = _FakeSource();
@@ -72,6 +77,7 @@ void main() {
         expect([text.title, text.message], want[kind.wireName]);
       }
       expect(style.retryOf(language), want['retry']);
+      expect(style.settingsOf(language), want['settings']);
       expect(style.dismissOf(language), want['dismiss']);
     }
     for (final BannerKind kind in BannerKind.values) {
@@ -83,6 +89,37 @@ void main() {
           .toUpperCase();
       expect('#$hex', (spec['colors'] as Map<String, dynamic>)[kind.wireName]);
     }
+  });
+
+  test('the banners with a settings page match spec/banner.json', () {
+    final Map<String, dynamic> spec =
+        jsonDecode(File('../../spec/banner.json').readAsStringSync())
+            as Map<String, dynamic>;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final (platform, name) in [
+      (TargetPlatform.android, 'android'),
+      (TargetPlatform.iOS, 'ios'),
+      (TargetPlatform.macOS, null),
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(
+        [
+          for (final kind in BannerKind.values)
+            if (kind.hasSettings) kind.wireName,
+        ],
+        unorderedEquals(
+          ((spec['settings'] as Map<String, dynamic>)[name] ?? const [])
+              as List<Object?>,
+        ),
+      );
+    }
+  });
+
+  test('hidden banners reach the native side', () {
+    const ConnectionConfig config = ConnectionConfig(
+      hiddenBanners: {BannerKind.backOnline},
+    );
+    expect(config.toMap()['hiddenBanners'], ['back_online']);
   });
 
   test("the app's own offline look serves Wi-Fi and mobile data too", () {
@@ -98,7 +135,7 @@ void main() {
   });
 
   testWidgets('shows, retries, closes and slides away', (tester) async {
-    await tester.pumpWidget(_app());
+    await tester.pumpWidget(_app(style: _retryOnly));
     expect(find.text('No internet connection'), findsNothing);
 
     monitor.debugSet(_offline);
@@ -116,6 +153,53 @@ void main() {
     expect(find.text('No internet connection'), findsNothing);
   });
 
+  testWidgets('opens the settings that can fix it', (tester) async {
+    const ConnectionInfo clock = ConnectionInfo(
+      status: ConnectionStatus.disconnected,
+      banner: BannerKind.wrongClock,
+    );
+    await tester.pumpWidget(_app());
+    monitor.debugSet(clock);
+    await tester.pumpAndSettle();
+    expect(find.text('Retry'), findsNothing);
+    source.calls.clear();
+    await tester.tap(find.text('Settings'));
+    expect(source.calls, ['settings wrongClock']);
+
+    await tester.pumpWidget(
+      _app(style: const BannerStyle(settingsButton: false)),
+    );
+    await tester.tap(find.text('Retry'));
+    expect(source.calls.last, 'checkNow');
+    expect(find.text('Settings'), findsNothing);
+  });
+
+  testWidgets('fades in place when the phone asks for less motion', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    for (final features in const [
+      FakeAccessibilityFeatures(reduceMotion: true),
+      FakeAccessibilityFeatures(disableAnimations: true),
+    ]) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+      await tester.pumpWidget(_app());
+      monitor.debugSet(_offline);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      final Finder title = find.text('No internet connection');
+      final double early = tester.getTopLeft(title).dy;
+      expect(
+        find.ancestor(of: title, matching: find.byType(SlideTransition)),
+        findsNothing,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(title).dy, early);
+      monitor.debugSet(const ConnectionInfo());
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('sits at the top or the bottom, clear of bars and keyboard', (
     tester,
   ) async {
@@ -124,7 +208,7 @@ void main() {
     tester.view.padding = const FakeViewPadding(top: 40, bottom: 30);
     tester.view.viewPadding = const FakeViewPadding(top: 40, bottom: 30);
     addTearDown(tester.view.reset);
-    final Finder retry = find.text('Retry');
+    final Finder retry = find.text('Settings');
     // The coloured box, and the words in it.
     Future<(Rect, Rect)> place(BannerStyle style) async {
       await tester.pumpWidget(_app(style: style));
@@ -172,9 +256,9 @@ void main() {
     monitor.debugSet(_offline);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    final double early = tester.getTopLeft(find.text('Retry')).dy;
+    final double early = tester.getTopLeft(find.text('Settings')).dy;
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('Retry')).dy, lessThan(early));
+    expect(tester.getTopLeft(find.text('Settings')).dy, lessThan(early));
   });
 
   testWidgets('Bangla, on a narrow phone with large text', (tester) async {

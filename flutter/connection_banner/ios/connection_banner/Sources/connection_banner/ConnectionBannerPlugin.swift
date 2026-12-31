@@ -37,6 +37,10 @@ public class ConnectionBannerPlugin: NSObject, FlutterPlugin {
             })
             monitor.start()
         case "checkNow": monitor?.checkNow()
+        case "openSettings":
+            if let name = call.arguments as? String, let type = BannerType.companion.of(wireName: name) {
+                monitor?.openSettings(type: type)
+            }
         case "dismissBanner": monitor?.dismissBanner()
         case "reportNetworkFailure": monitor?.reportNetworkFailure()
         case "reportServerAnswered":

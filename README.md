@@ -180,6 +180,31 @@ bar, set the bar's height too, without the phone's navigation bar or home indica
 
 At the bottom it moves above the keyboard while that is open.
 
+If the phone's settings can fix the problem, the button says "Settings" in place of "Retry", and opens
+the right page. The connection is checked again when the user comes back.
+
+| Phone | Banners with "Settings" |
+|---|---|
+| Android | `offline`, `wifi_no_internet`, `vpn_no_internet`, `app_blocked`, `wrong_clock`, `captive_portal` |
+| iPhone | `app_blocked`: iOS lets an app open only its own page |
+
+For "Retry" everywhere, set `settingsButton` to false in `BannerStyle` (a parameter of
+`ConnectionBannerHost` in Compose, `bannerStyle` in React Native). To open the page from your own
+screen, call `openSettings` on the monitor (`ConnectionCenter` in Swift).
+
+To hide some banners, name them in `hiddenBanners`, next to the times:
+
+| Platform | |
+|---|---|
+| Android | `ConnectionConfig(url).apply { hiddenBanners = setOf(BannerType.BACK_ONLINE) }` |
+| iOS | `options.hiddenBanners = [.backOnline]` |
+| Flutter | `ConnectionConfig(serverUrl: url, hiddenBanners: {BannerKind.backOnline})` |
+| React Native (`config`) | `hiddenBanners: ['back_online']` |
+
+The status still tells what is wrong.
+
+If the user has turned animations down on the phone, the banner doesn't slide.
+
 **Give the interceptors only to clients that call your own server.** Another site being down says
 nothing about yours.
 

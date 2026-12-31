@@ -35,6 +35,10 @@ void _run(Map<String, Object?> scenario) {
           ? config['serverUrl'] as String?
           : 'https://api.example.com/v1/',
       showSlowBanner: config['showSlowBanner'] as bool? ?? true,
+      hiddenBanners: {
+        for (final name in config['hiddenBanners'] as List<Object?>? ?? [])
+          BannerKind.values.firstWhere((kind) => kind.wireName == name),
+      },
     ),
     phone,
     (_) {},

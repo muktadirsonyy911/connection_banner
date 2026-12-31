@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 
 import io.github.muktadirsonyy911.connectionbanner.core.AndroidConnectionMonitor;
+import io.github.muktadirsonyy911.connectionbanner.core.BannerType;
 import io.github.muktadirsonyy911.connectionbanner.core.ConnectionConfig;
 import io.github.muktadirsonyy911.connectionbanner.core.ConnectionMonitor;
 
@@ -45,6 +46,10 @@ public class ConnectionBannerPlugin implements FlutterPlugin, MethodChannel.Meth
             switch (call.method) {
                 case "checkNow":
                     monitor.checkNow();
+                    break;
+                case "openSettings":
+                    BannerType type = BannerType.of(call.arguments());
+                    if (type != null) monitor.openSettings(type);
                     break;
                 case "dismissBanner":
                     monitor.dismissBanner();

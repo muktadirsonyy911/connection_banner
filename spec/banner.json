@@ -11,6 +11,10 @@
     "slow": "#A16207",
     "back_online": "#15803D"
   },
+  "settings": {
+    "android": ["offline", "wifi_no_internet", "vpn_no_internet", "app_blocked", "wrong_clock", "captive_portal"],
+    "ios": ["app_blocked"]
+  },
   "texts": {
     "en": {
       "offline": ["No internet connection", "Check your Wi-Fi or mobile data. We'll reconnect automatically."],
@@ -24,6 +28,7 @@
       "slow": ["Slow connection", "Some content may take longer to load."],
       "back_online": ["Back online", "Your connection has been restored."],
       "retry": "Retry",
+      "settings": "Settings",
       "dismiss": "Dismiss"
     },
     "bn": {
@@ -38,6 +43,7 @@
       "slow": ["ধীর সংযোগ", "কিছু তথ্য লোড হতে বেশি সময় লাগতে পারে।"],
       "back_online": ["আবার অনলাইনে", "আপনার সংযোগ ফিরে এসেছে।"],
       "retry": "আবার চেষ্টা",
+      "settings": "সেটিংস",
       "dismiss": "বন্ধ করুন"
     }
   }

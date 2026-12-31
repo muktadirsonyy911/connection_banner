@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import Native from './NativeConnectionBanner';
 
 /**
@@ -66,6 +67,11 @@ export interface ConnectionConfig {
   /** "Slow" too when the median of the last API answers is above this. */
   apiSlowAfterMs?: number;
   showSlowBanner?: boolean;
+  /**
+   * Banners never to show, such as `back_online`. Each is hidden on its own, and
+   * the status still tells what is wrong.
+   */
+  hiddenBanners?: BannerType[];
   backOnlineDurationMs?: number;
   minOutageForBackOnlineMs?: number;
 }
@@ -77,6 +83,20 @@ let state: ConnectionState = {
 };
 let started = false;
 const listeners = new Set<() => void>();
+
+/**
+ * Whether this phone has a settings page that can fix it. An iPhone app can open
+ * only its own page.
+ */
+export const hasSettings = (banner: BannerType): boolean =>
+  Platform.OS === 'ios'
+    ? banner === 'app_blocked'
+    : banner === 'offline' ||
+      banner === 'wifi_no_internet' ||
+      banner === 'vpn_no_internet' ||
+      banner === 'app_blocked' ||
+      banner === 'wrong_clock' ||
+      banner === 'captive_portal';
 
 export const isOnline = (status: ConnectionStatus): boolean =>
   status === 'connected' || status === 'slow';
@@ -110,6 +130,12 @@ export const ConnectionMonitor = {
 
   /** Checks the connection now (the banner's "Retry"). */
   checkNow: (): void => Native?.checkNow(),
+
+  /**
+   * Opens the phone's settings page that can fix `banner` (the banner's "Settings").
+   * Does nothing if there is none: see `hasSettings`.
+   */
+  openSettings: (banner: BannerType): void => Native?.openSettings(banner),
 
   /** Hides the banner until the status changes. */
   dismissBanner: (): void => Native?.dismissBanner(),
