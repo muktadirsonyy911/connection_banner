@@ -90,7 +90,7 @@ To draw the banner with Compose, start with `ConnectionBanner.startMonitor(...)`
 Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banner`. iOS 15 and later. With CocoaPods:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.1.1'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.2.0'
 ```
 
 ```swift
@@ -168,6 +168,8 @@ The title takes one line and the message up to two. To change their font and sty
 | iOS | | `titleFont` | `messageFont` |
 | Flutter | `textStyle` | `titleStyle` | `messageStyle` |
 | React Native (`bannerStyle`) | | `titleStyle` | `messageStyle` |
+
+The position, the "Settings" button and `hiddenBanners` below need version 0.2.0.
 
 The banner sits at the top. To move it to the bottom, set `position`. If the app has its own bottom
 bar, set the bar's height too, without the phone's navigation bar or home indicator:

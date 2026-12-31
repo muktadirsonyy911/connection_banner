@@ -72,7 +72,7 @@ Compose-এ `rememberConnectionState()` থেকে অবস্থা পা�
 Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner` যোগ করুন। iOS 15 থেকে চলে। CocoaPods হলে:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.1.1'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.2.0'
 ```
 
 ```swift
