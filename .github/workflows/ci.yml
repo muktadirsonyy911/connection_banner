@@ -5,6 +5,11 @@ on:
   pull_request:
   workflow_dispatch: # A button on the Actions page.
 
+# A newer push takes the place of a run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   core-and-ios:
     runs-on: macos-latest
@@ -75,16 +80,31 @@ jobs:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
-      - run: |
+      - name: Build
+        run: flutter build ios --simulator --debug -t integration_test/retry_test.dart
+        working-directory: flutter/connection_banner/example
+      - name: Test
+        run: |
           device=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$device" && xcrun simctl bootstatus "$device"
-          if ! flutter test integration_test -d "$device" --reporter expanded > "$RUNNER_TEMP/test.log" 2>&1; then
+          xcrun simctl boot "$device" && xcrun simctl bootstatus "$device" > /dev/null
+          log="$RUNNER_TEMP/test.log"
+          # The app runs the test by itself and logs the result. "flutter test" starts to listen
+          # only after the app has started, and on a slow machine it can wait forever.
+          xcrun simctl spawn "$device" log stream --predicate 'process == "Runner"' > "$log" 2>&1 &
+          for i in $(seq 60); do grep -q "Filtering" "$log" && break; sleep 1; done
+          xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$device" io.github.muktadirsonyy911.connectionBannerExample
+          for i in $(seq 300); do
+            grep -qE "All tests passed!|Some tests failed" "$log" && break
+            sleep 1
+          done
+          kill %1
+          if ! grep "All tests passed!" "$log"; then
             # As annotations, so the reason shows on the run's page.
-            grep -vE '^\s*$|^#[0-9]|^══' "$RUNNER_TEMP/test.log" | tail -25 | head -9 | sed 's/^/::error::/'
-            tail -100 "$RUNNER_TEMP/test.log"
+            grep -i "flutter: " "$log" | grep -vE '#[0-9]+ ' | sed 's/.*flutter: //' | tail -9 | cut -c1-300 | sed 's/^/::error::/'
+            tail -150 "$log"
             exit 1
           fi
-          tail -1 "$RUNNER_TEMP/test.log"
         working-directory: flutter/connection_banner/example
 
   react-native:

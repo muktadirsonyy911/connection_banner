@@ -8,6 +8,9 @@ import 'package:integration_test/integration_test.dart';
 // that is online: flutter test integration_test
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The phone may turn accessibility on in the middle of the test, which the
+  // test framework takes for a handle that the test forgot to dispose.
+  WidgetsBinding.instance.platformDispatcher.onSemanticsEnabledChanged = null;
 
   testWidgets('a server that is down shows its banner, and "Retry" checks', (
     tester,
