@@ -53,10 +53,11 @@ beforeEach(() => jest.clearAllMocks());
 test('words and colours match spec/banner.json', () => {
   expect(COLORS).toEqual(spec.colors);
   for (const language of ['en', 'bn']) {
-    const { retry, settings, dismiss, ...texts } = spec.texts[language];
+    const { retry, settings, checking, dismiss, ...texts } = spec.texts[language];
     const words = wordsFor(language);
     expect(words.retry).toBe(retry);
     expect(words.settings).toBe(settings);
+    expect(words.checking).toBe(checking);
     expect(words.dismiss).toBe(dismiss);
     const ours = Object.fromEntries(
       Object.entries(words.texts).map(([k, v]) => [k, [v.title, v.message]]),
@@ -123,6 +124,19 @@ test('provider shows the state and its banner', async () => {
   expect(mockNative.checkNow).toHaveBeenCalledTimes(1);
   expect(mockNative.dismissBanner).toHaveBeenCalledTimes(1);
   expect(onReconnect).not.toHaveBeenCalled();
+
+  expect(json()).not.toContain('Checking…');
+  await act(async () =>
+    mockNative.emit({
+      status: 'disconnected',
+      banner: 'offline',
+      reconnectCount: 0,
+      checking: true,
+    }),
+  );
+  expect(text('Checking…')).toBeDefined();
+  // The message stays, unseen, to keep the banner's height.
+  expect(StyleSheet.flatten(text(message).props.style).opacity).toBe(0);
 
   // No "banner" key means no banner.
   await act(async () => mockNative.emit({ status: 'connected', reconnectCount: 1 }));

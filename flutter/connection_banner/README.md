@@ -155,6 +155,9 @@ it is only `appBlocked`, as iOS lets an app open only its own page. For "Retry" 
 `BannerStyle(settingsButton: false)`. From your own banner or screen, call
 `ConnectionMonitor.instance.openSettings(kind)` where `kind.hasSettings` is true.
 
+After a tap on "Retry" the banner says "Checking…" until the check ends. For your own banner, that is
+`ConnectionMonitor.instance.value.checking`.
+
 **Change the times, limits and check addresses** with `config`, in place of `serverUrl`:
 
 ```dart

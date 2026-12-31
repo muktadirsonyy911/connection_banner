@@ -67,7 +67,7 @@ class ScenarioTest {
                     "foreground" -> phone.onForeground(true)
                     "apiAnswer" -> engine.apiAnswered(value.jsonPrimitive.long)
                     "apiFailure" -> engine.apiFailed()
-                    "retry" -> engine.check()
+                    "retry" -> engine.retry()
                     "dismiss" -> engine.dismiss()
                     "expect" -> expect(value.jsonObject, engine.state, phone, "step ${index + 1}")
                     else -> error("Unknown step $key")
@@ -83,6 +83,7 @@ class ScenarioTest {
                 "banner" -> state.banner?.let { JsonPrimitive(it.wireName) } ?: JsonNull
                 "reconnects" -> JsonPrimitive(state.reconnectCount)
                 "checks" -> JsonPrimitive(phone.serverChecks)
+                "checking" -> JsonPrimitive(state.checking)
                 else -> error("Unknown expectation $key")
             }
             assertEquals(value.toString(), actual.toString(), "$at, $key")
@@ -109,6 +110,7 @@ class ScenarioTest {
                 assertEquals(message, texts.message(type))
             }
             assertEquals(want.getValue("retry").jsonPrimitive.content, texts.retry)
+            assertEquals(want.getValue("checking").jsonPrimitive.content, texts.checking)
             assertEquals(want.getValue("settings").jsonPrimitive.content, texts.settings)
             assertEquals(want.getValue("dismiss").jsonPrimitive.content, texts.dismiss)
         }
@@ -139,11 +141,16 @@ class ScenarioTest {
         assertEquals(setOf(BannerType.BACK_ONLINE), config.hiddenBanners)
         assertEquals(45_000, config.connectedIntervalMs)
         assertEquals(
-            mapOf("status" to "disconnected", "banner" to "offline", "reconnectCount" to 2),
+            mapOf(
+                "status" to "disconnected",
+                "banner" to "offline",
+                "reconnectCount" to 2,
+                "checking" to false,
+            ),
             ConnectionState(ConnectionStatus.DISCONNECTED, BannerType.OFFLINE, 2).toMap(),
         )
         assertEquals(
-            mapOf<String, Any>("status" to "connected", "reconnectCount" to 0),
+            mapOf("status" to "connected", "reconnectCount" to 0, "checking" to false),
             ConnectionState(ConnectionStatus.CONNECTED, null, 0).toMap(),
         )
     }

@@ -44,6 +44,7 @@ public struct BannerStyle {
 
     var retry: String { builtIn.retry }
     var settings: String { builtIn.settings }
+    var checking: String { builtIn.checking }
     var dismiss: String { builtIn.dismiss }
 
     func color(for kind: BannerKind) -> Color {
@@ -108,6 +109,7 @@ struct BannerSlot: View {
                 BannerView(
                     kind: kind,
                     style: style,
+                    checking: center.state.checking,
                     onRetry: center.checkNow,
                     onSettings: { center.openSettings(for: kind) },
                     onDismiss: center.dismissBanner
@@ -142,6 +144,7 @@ struct BannerSlot: View {
 struct BannerView: View {
     let kind: BannerKind
     let style: BannerStyle
+    let checking: Bool
     let onRetry: () -> Void
     let onSettings: () -> Void
     let onDismiss: () -> Void
@@ -157,7 +160,14 @@ struct BannerView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(text.title).font(style.titleFont).lineLimit(1)
-                Text(text.message).font(style.messageFont).opacity(0.9).lineLimit(2)
+                // "Checking…" takes the place of the message, at the same height, so nothing moves.
+                ZStack(alignment: .topLeading) {
+                    Text(text.message).lineLimit(2)
+                        .opacity(checking ? 0 : 0.9)
+                        .accessibilityHidden(checking)
+                    if checking { Text(style.checking).opacity(0.9).lineLimit(1) }
+                }
+                .font(style.messageFont)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
@@ -171,6 +181,7 @@ struct BannerView: View {
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
+                .opacity(checking && !settings ? 0.5 : 1)
             }
             if style.dismissible, kind != .backOnline {
                 Button(action: onDismiss) {
@@ -192,6 +203,11 @@ struct BannerView: View {
             .container,
             edges: [style.position == .top ? .top : .bottom, .horizontal]
         ))
+        .onChange(of: checking) { checking in
+            if checking {
+                UIAccessibility.post(notification: .announcement, argument: style.checking)
+            }
+        }
         .onAppear {
             UIAccessibility.post(
                 notification: .announcement,

@@ -130,7 +130,7 @@ class _ConnectionBannerState extends State<ConnectionBanner> {
           key: ValueKey<BannerKind>(kind),
           child:
               widget.bannerBuilder?.call(context, kind) ??
-              _Banner(kind: kind, style: widget.style),
+              _Banner(kind: kind, style: widget.style, checking: info.checking),
         ),
       },
     ),
@@ -144,10 +144,15 @@ bool _lessMotion(BuildContext context) =>
 
 /// Sits above the app's Navigator, so nothing in it may need an Overlay.
 class _Banner extends StatelessWidget {
-  const _Banner({required this.kind, required this.style});
+  const _Banner({
+    required this.kind,
+    required this.style,
+    required this.checking,
+  });
 
   final BannerKind kind;
   final BannerStyle style;
+  final bool checking;
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +211,9 @@ class _Banner extends StatelessWidget {
                   child: Semantics(
                     liveRegion: true,
                     container: true,
-                    label: '${text.title}. ${text.message}',
+                    label:
+                        '${text.title}. '
+                        '${checking ? style.checkingOf(language) : text.message}',
                     excludeSemantics: true,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -218,11 +225,27 @@ class _Banner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: titleStyle,
                         ),
-                        Text(
-                          text.message,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: messageStyle,
+                        // "Checking…" takes the place of the message, at the
+                        // same height, so nothing moves.
+                        Stack(
+                          children: [
+                            Opacity(
+                              opacity: checking ? 0 : 1,
+                              child: Text(
+                                text.message,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: messageStyle,
+                              ),
+                            ),
+                            if (checking)
+                              Text(
+                                style.checkingOf(language),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: messageStyle,
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -241,7 +264,10 @@ class _Banner extends StatelessWidget {
                         constraints: const BoxConstraints(maxWidth: 96),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(button, style: titleStyle),
+                          child: Opacity(
+                            opacity: checking && !settings ? 0.5 : 1,
+                            child: Text(button, style: titleStyle),
+                          ),
                         ),
                       ),
                     ),

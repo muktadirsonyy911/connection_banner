@@ -42,6 +42,11 @@ export interface ConnectionState {
   banner: BannerType | null;
   /** Goes up by one each time the app gets back online. */
   reconnectCount: number;
+  /**
+   * True while a check asked for with `checkNow` (the banner's "Retry") runs, as long
+   * as the app is not online.
+   */
+  checking: boolean;
 }
 
 /** What to check and how often. The defaults suit most apps. Times in ms. */
@@ -80,6 +85,7 @@ let state: ConnectionState = {
   status: 'connected',
   banner: null,
   reconnectCount: 0,
+  checking: false,
 };
 let started = false;
 const listeners = new Set<() => void>();
@@ -121,6 +127,7 @@ export const ConnectionMonitor = {
         status: next.status as ConnectionStatus,
         banner: (next.banner as BannerType | undefined) ?? null,
         reconnectCount: next.reconnectCount,
+        checking: Boolean(next.checking), // iOS may send 1 for true.
       };
       listeners.forEach((listener) => listener());
     });

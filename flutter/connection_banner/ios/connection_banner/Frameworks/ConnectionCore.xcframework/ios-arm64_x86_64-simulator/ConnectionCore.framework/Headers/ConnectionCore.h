@@ -184,6 +184,7 @@ __attribute__((swift_name("BannerTexts")))
  */
 - (ConnectionCoreBannerTexts *)setType:(ConnectionCoreBannerType *)type title:(NSString *)title message:(NSString *)message __attribute__((swift_name("set(type:title:message:)")));
 - (NSString *)titleType:(ConnectionCoreBannerType *)type __attribute__((swift_name("title(type:)")));
+@property NSString *checking __attribute__((swift_name("checking")));
 @property NSString *dismiss __attribute__((swift_name("dismiss")));
 @property NSString *retry __attribute__((swift_name("retry")));
 @property NSString *settings __attribute__((swift_name("settings")));
@@ -388,8 +389,8 @@ __attribute__((swift_name("ConnectionMonitor")))
 __attribute__((objc_subclassing_restricted))
 __attribute__((swift_name("ConnectionState")))
 @interface ConnectionCoreConnectionState : ConnectionCoreBase
-- (instancetype)initWithStatus:(ConnectionCoreConnectionStatus *)status banner:(ConnectionCoreBannerType * _Nullable)banner reconnectCount:(int32_t)reconnectCount __attribute__((swift_name("init(status:banner:reconnectCount:)"))) __attribute__((objc_designated_initializer));
-- (ConnectionCoreConnectionState *)doCopyStatus:(ConnectionCoreConnectionStatus *)status banner:(ConnectionCoreBannerType * _Nullable)banner reconnectCount:(int32_t)reconnectCount __attribute__((swift_name("doCopy(status:banner:reconnectCount:)")));
+- (instancetype)initWithStatus:(ConnectionCoreConnectionStatus *)status banner:(ConnectionCoreBannerType * _Nullable)banner reconnectCount:(int32_t)reconnectCount checking:(BOOL)checking __attribute__((swift_name("init(status:banner:reconnectCount:checking:)"))) __attribute__((objc_designated_initializer));
+- (ConnectionCoreConnectionState *)doCopyStatus:(ConnectionCoreConnectionStatus *)status banner:(ConnectionCoreBannerType * _Nullable)banner reconnectCount:(int32_t)reconnectCount checking:(BOOL)checking __attribute__((swift_name("doCopy(status:banner:reconnectCount:checking:)")));
 - (BOOL)isEqual:(id _Nullable)other __attribute__((swift_name("isEqual(_:)")));
 - (NSUInteger)hash __attribute__((swift_name("hash()")));
 
@@ -399,6 +400,12 @@ __attribute__((swift_name("ConnectionState")))
 
 /** The banner to show now, or null for none. */
 @property (readonly) ConnectionCoreBannerType * _Nullable banner __attribute__((swift_name("banner")));
+
+/**
+ * True while a check asked for with [ConnectionMonitor.checkNow] (the banner's "Retry") runs,
+ * as long as the app is not online. The checks the monitor makes by itself don't count.
+ */
+@property (readonly) BOOL checking __attribute__((swift_name("checking")));
 
 /** Goes up by one each time the app gets back online: retry failed screens when it changes. */
 @property (readonly) int32_t reconnectCount __attribute__((swift_name("reconnectCount")));

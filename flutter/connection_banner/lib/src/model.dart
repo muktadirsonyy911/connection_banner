@@ -87,6 +87,7 @@ class ConnectionInfo {
     this.status = ConnectionStatus.connected,
     this.banner,
     this.reconnectCount = 0,
+    this.checking = false,
   });
 
   /// From the native side's map.
@@ -99,6 +100,8 @@ class ConnectionInfo {
         .where((b) => b.wireName == map['banner'])
         .firstOrNull,
     reconnectCount: (map['reconnectCount'] as num?)?.toInt() ?? 0,
+    // Kotlin's true arrives from iOS as the number 1.
+    checking: map['checking'] == true || map['checking'] == 1,
   );
 
   final ConnectionStatus status;
@@ -109,20 +112,25 @@ class ConnectionInfo {
   /// Goes up by one each time the app gets back online.
   final int reconnectCount;
 
+  /// True while a check asked for with `ConnectionMonitor.checkNow` (the
+  /// banner's "Retry") runs, as long as the app is not online.
+  final bool checking;
+
   @override
   bool operator ==(Object other) =>
       other is ConnectionInfo &&
       other.status == status &&
       other.banner == banner &&
-      other.reconnectCount == reconnectCount;
+      other.reconnectCount == reconnectCount &&
+      other.checking == checking;
 
   @override
-  int get hashCode => Object.hash(status, banner, reconnectCount);
+  int get hashCode => Object.hash(status, banner, reconnectCount, checking);
 
   @override
   String toString() =>
       'ConnectionInfo(${status.name}, banner: ${banner?.name}, '
-      'reconnects: $reconnectCount)';
+      'reconnects: $reconnectCount${checking ? ', checking' : ''})';
 }
 
 /// What to check and how often. The defaults suit most apps; only [serverUrl]

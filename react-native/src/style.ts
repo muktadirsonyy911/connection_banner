@@ -13,6 +13,8 @@ export interface BannerStyle {
   texts?: Partial<Record<BannerType, BannerText>>;
   retryLabel?: string;
   settingsLabel?: string;
+  /** In the place of the message while "Retry" checks. */
+  checkingLabel?: string;
   dismissLabel?: string;
   /** Replaces the colours of some banners. Text and icons are white. */
   colors?: Partial<Record<BannerType, string>>;
@@ -45,6 +47,7 @@ interface Words {
   texts: Record<BannerType, BannerText>;
   retry: string;
   settings: string;
+  checking: string;
   dismiss: string;
 }
 
@@ -114,6 +117,7 @@ const ENGLISH: Words = {
   },
   retry: 'Retry',
   settings: 'Settings',
+  checking: 'Checking…',
   dismiss: 'Dismiss',
 };
 
@@ -170,6 +174,7 @@ const BANGLA: Words = {
   },
   retry: 'আবার চেষ্টা',
   settings: 'সেটিংস',
+  checking: 'দেখা হচ্ছে…',
   dismiss: 'বন্ধ করুন',
 };
 

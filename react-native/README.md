@@ -102,6 +102,9 @@ only `app_blocked`, as iOS lets an app open only its own page. For "Retry" every
 `settingsButton: false` in `bannerStyle`. From your own banner or screen, call
 `ConnectionMonitor.openSettings(banner)` where `hasSettings(banner)` is true.
 
+After a tap on "Retry" the banner says "Checking…" until the check ends. For your own banner, that is
+`checking` from `useConnection()`.
+
 To hide some banners, name them in `config`: `hiddenBanners: ['slow', 'back_online']`. The status still
 tells what is wrong.
 

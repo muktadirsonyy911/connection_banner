@@ -29,6 +29,7 @@
       "back_online": ["Back online", "Your connection has been restored."],
       "retry": "Retry",
       "settings": "Settings",
+      "checking": "Checking…",
       "dismiss": "Dismiss"
     },
     "bn": {
@@ -44,6 +45,7 @@
       "back_online": ["আবার অনলাইনে", "আপনার সংযোগ ফিরে এসেছে।"],
       "retry": "আবার চেষ্টা",
       "settings": "সেটিংস",
+      "checking": "দেখা হচ্ছে…",
       "dismiss": "বন্ধ করুন"
     }
   }

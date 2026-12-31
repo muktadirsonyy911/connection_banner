@@ -39,6 +39,10 @@ internal class ConnectionEngine(
     private var checking = false
     private var checkAgain = false
 
+    /** When the user asked for the check that runs, or null. */
+    private var retryAtMs: Long? = null
+    private var cancelRetryEnd: (() -> Unit)? = null
+
     /** Goes up on each network change: a check started before it is out of date. */
     private var epoch = 0
 
@@ -68,6 +72,7 @@ internal class ConnectionEngine(
         stopped = true
         cancelNextCheck?.invoke()
         cancelBackOnline?.invoke()
+        cancelRetryEnd?.invoke()
         platform.stop()
     }
 
@@ -105,6 +110,28 @@ internal class ConnectionEngine(
         dismissed = true
         showBackOnline = false
         publish()
+    }
+
+    /** The user asks for a check, and sees that it runs. */
+    fun retry() {
+        if (stopped || !foreground) return
+        cancelRetryEnd?.invoke()
+        retryAtMs = platform.nowMs()
+        publish()
+        check()
+    }
+
+    /** A check can fail in a few ms: "Checking…" stays long enough to be seen. */
+    private fun endRetry() {
+        val since = retryAtMs ?: return
+        val left = if (status.isOnline) 0 else since + RETRY_SHOWN_MS - platform.nowMs()
+        cancelRetryEnd?.invoke()
+        if (left > 0) {
+            cancelRetryEnd = platform.schedule(left, ::endRetry)
+        } else {
+            retryAtMs = null
+            publish()
+        }
     }
 
     /** One check at a time; asking during a check runs one more after it. */
@@ -154,6 +181,7 @@ internal class ConnectionEngine(
             return
         }
         settled = true
+        endRetry()
         scheduleNext()
     }
 
@@ -221,7 +249,12 @@ internal class ConnectionEngine(
     }
 
     private fun publish() {
-        val new = ConnectionState(status, banner(), reconnectCount)
+        val new = ConnectionState(
+            status,
+            banner(),
+            reconnectCount,
+            checking = retryAtMs != null && !status.isOnline,
+        )
         if (new == state) return
         state = new
         onState(new)
@@ -353,6 +386,7 @@ internal class ConnectionEngine(
         private const val API_TIMES_KEPT = 5
         private const val API_TIMES_NEEDED = 3
         private const val SERVER_DOWN_LONGEST_MS = 30_000L
+        private const val RETRY_SHOWN_MS = 800L
 
         /** A gateway whose server is down (502 to 504), or a network that wants a sign-in (511). */
         private val NOT_THE_SERVER = setOf(502, 503, 504, 511)

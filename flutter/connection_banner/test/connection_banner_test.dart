@@ -78,6 +78,7 @@ void main() {
       }
       expect(style.retryOf(language), want['retry']);
       expect(style.settingsOf(language), want['settings']);
+      expect(style.checkingOf(language), want['checking']);
       expect(style.dismissOf(language), want['dismiss']);
     }
     for (final BannerKind kind in BannerKind.values) {
@@ -151,6 +152,37 @@ void main() {
     monitor.debugSet(const ConnectionInfo(reconnectCount: 1));
     await tester.pumpAndSettle();
     expect(find.text('No internet connection'), findsNothing);
+  });
+
+  testWidgets('"Retry" shows that it checks, and nothing moves', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(style: _retryOnly));
+    monitor.debugSet(_offline);
+    await tester.pumpAndSettle();
+    final Finder box = find.ancestor(
+      of: find.text('Retry'),
+      matching: find.byType(ColoredBox),
+    );
+    final Rect before = tester.getRect(box.first);
+    expect(find.text('Checking…'), findsNothing);
+    monitor.debugSet(
+      const ConnectionInfo(
+        status: ConnectionStatus.disconnected,
+        banner: BannerKind.offline,
+        checking: true,
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Checking…'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('No internet connection. Checking…'),
+      findsOneWidget,
+    );
+    expect(tester.getRect(box.first), before);
+    monitor.debugSet(_offline);
+    await tester.pump();
+    expect(find.text('Checking…'), findsNothing);
   });
 
   testWidgets('opens the settings that can fix it', (tester) async {
@@ -395,8 +427,13 @@ void main() {
         'status': 'disconnected',
         'banner': 'offline',
         'reconnectCount': 0,
+        'checking': false,
       }),
       _offline,
     );
+    // Android sends true, iOS 1.
+    expect(ConnectionInfo.fromMap(const {'checking': true}).checking, isTrue);
+    expect(ConnectionInfo.fromMap(const {'checking': 1}).checking, isTrue);
+    expect(ConnectionInfo.fromMap(const {'checking': 0}).checking, isFalse);
   });
 }

@@ -5,6 +5,7 @@ export type NativeState = {
   status: string;
   banner?: string;
   reconnectCount: CodegenTypes.Int32;
+  checking: boolean;
 };
 
 export interface Spec extends TurboModule {

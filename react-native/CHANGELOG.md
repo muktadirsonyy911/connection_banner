@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version: from here on, a change that breaks your code comes only with 2.0.0.
+Nothing in 0.2.0 has to be changed in your app.
+
+New: after a tap on "Retry" the banner says "Checking…" until the check ends. Without it, a check that
+found nothing better looked like a dead button. `checkingLabel` in `bannerStyle` changes the word, and
+`checking` from `useConnection()` is there for your own banner.
+
 ## 0.2.0
 
 New: the banner says why there is no internet: `mobile_no_internet`,

@@ -43,7 +43,7 @@ public class ConnectionMonitor internal constructor(
     }
 
     /** Checks the connection now (the banner's "Retry"). */
-    public fun checkNow(): Unit = platform.onMain { engine.check() }
+    public fun checkNow(): Unit = platform.onMain { engine.retry() }
 
     /**
      * Opens the phone's settings page that can fix [type] (the banner's "Settings"). Does nothing

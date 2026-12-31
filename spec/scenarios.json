@@ -495,6 +495,58 @@
       ]
     },
     {
+      "name": "a retry shows that it checks, a check by itself does not",
+      "server": {"fail": "none", "ms": 10},
+      "internet": {"fail": "none", "ms": 10},
+      "steps": [
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "checking": false}},
+        {"wait": 4035},
+        {"expect": {"status": "disconnected", "checking": false}},
+        {"retry": true},
+        {"expect": {"status": "disconnected", "banner": "offline", "checking": true}},
+        {"wait": 700},
+        {"expect": {"checking": true}},
+        {"wait": 100},
+        {"expect": {"status": "disconnected", "banner": "offline", "checking": false}}
+      ]
+    },
+    {
+      "name": "a retry that takes long shows until it ends, and ends at once when online",
+      "server": {"fail": "none", "ms": 10},
+      "internet": {"fail": "none", "ms": 10},
+      "steps": [
+        {"wait": 3000},
+        {"server": {"fail": "none", "ms": 2000}},
+        {"retry": true},
+        {"wait": 1900},
+        {"expect": {"checking": true}},
+        {"wait": 200},
+        {"expect": {"status": "disconnected", "checking": false}},
+        {"server": {"status": 200, "ms": 100}},
+        {"retry": true},
+        {"expect": {"checking": true}},
+        {"wait": 100},
+        {"expect": {"status": "connected", "banner": "back_online", "checking": false}},
+        {"retry": true},
+        {"expect": {"checking": false}}
+      ]
+    },
+    {
+      "name": "leaving the app during a retry does not leave it checking",
+      "server": {"fail": "none", "ms": 10},
+      "internet": {"fail": "none", "ms": 10},
+      "steps": [
+        {"wait": 1000},
+        {"retry": true},
+        {"background": true},
+        {"wait": 1000},
+        {"foreground": true},
+        {"wait": 100},
+        {"expect": {"status": "disconnected", "checking": false}}
+      ]
+    },
+    {
       "name": "a check that never answers does not stop the checks",
       "server": {"hang": true},
       "internet": {"hang": true},

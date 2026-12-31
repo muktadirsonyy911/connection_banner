@@ -74,7 +74,7 @@ void _run(Map<String, Object?> scenario) {
         case 'apiFailure':
           engine.apiFailed();
         case 'retry':
-          engine.check();
+          engine.retry();
         case 'dismiss':
           engine.dismiss();
         case 'expect':
@@ -84,6 +84,7 @@ void _run(Map<String, Object?> scenario) {
               'banner' => engine.info.banner?.wireName,
               'reconnects' => engine.info.reconnectCount,
               'checks' => phone.serverChecks,
+              'checking' => engine.info.checking,
               _ => fail('Unknown expectation $name'),
             };
             expect(actual, want, reason: 'step $index, $name');

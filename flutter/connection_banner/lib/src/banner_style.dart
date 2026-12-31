@@ -14,6 +14,7 @@ class BannerStyle {
     this.texts = const {},
     this.retryLabel,
     this.settingsLabel,
+    this.checkingLabel,
     this.dismissLabel,
     this.languageCode,
     this.colors = const {},
@@ -30,6 +31,9 @@ class BannerStyle {
   final Map<BannerKind, BannerText> texts;
   final String? retryLabel;
   final String? settingsLabel;
+
+  /// In the place of the message while "Retry" checks.
+  final String? checkingLabel;
   final String? dismissLabel;
 
   /// Language of the built-in words ("bn" or "en"); null follows the app.
@@ -72,6 +76,9 @@ class BannerStyle {
   String settingsOf(String language) =>
       settingsLabel ?? _words(language).settings;
 
+  String checkingOf(String language) =>
+      checkingLabel ?? _words(language).checking;
+
   String dismissOf(String language) => dismissLabel ?? _words(language).dismiss;
 
   Color colorOf(BannerKind kind) =>
@@ -109,6 +116,7 @@ typedef _Words = ({
   Map<BannerKind, BannerText> texts,
   String retry,
   String settings,
+  String checking,
   String dismiss,
 });
 
@@ -159,6 +167,7 @@ const _Words _english = (
   },
   retry: 'Retry',
   settings: 'Settings',
+  checking: 'Checking…',
   dismiss: 'Dismiss',
 );
 
@@ -208,5 +217,6 @@ const _Words _bangla = (
   },
   retry: 'আবার চেষ্টা',
   settings: 'সেটিংস',
+  checking: 'দেখা হচ্ছে…',
   dismiss: 'বন্ধ করুন',
 );

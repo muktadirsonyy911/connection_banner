@@ -85,6 +85,20 @@ final class ConnectionBannerTests: XCTestCase {
         XCTAssertEqual(place(.bottom, offset: 49).maxY, safeBottom - 49, accuracy: 1)
     }
 
+    /// "Checking…" must not move the banner.
+    @MainActor
+    func testCheckingKeepsTheHeight() {
+        func height(_ kind: BannerKind, checking: Bool) -> CGFloat {
+            UIHostingController(rootView: BannerView(
+                kind: kind, style: BannerStyle(), checking: checking,
+                onRetry: {}, onSettings: {}, onDismiss: {}
+            )).sizeThatFits(in: CGSize(width: 360, height: 1000)).height
+        }
+        for kind in BannerKind.allCases {
+            XCTAssertEqual(height(kind, checking: true), height(kind, checking: false), kind.rawValue)
+        }
+    }
+
     func testEveryKindHasAnIcon() {
         for kind in BannerKind.allCases {
             XCTAssertNotNil(UIImage(systemName: kind.symbol), kind.symbol)

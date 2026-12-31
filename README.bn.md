@@ -48,9 +48,9 @@ Install করুন, তারপর নিজের সার্ভারে�
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:0.2.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:0.2.0")  // ঐচ্ছিক
-implementation("io.github.muktadirsonyy911:connection-banner-compose:0.2.0") // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner:1.0.0")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.0.0")  // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner-compose:1.0.0") // ঐচ্ছিক
 ```
 
 `Application.onCreate`-এ এক লাইন লিখলেই সব activity-তে ব্যানার আসবে। Kotlin আর Java-তে প্রায় একই:
@@ -72,7 +72,7 @@ Compose-এ `rememberConnectionState()` থেকে অবস্থা পা�
 Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner` যোগ করুন। iOS 15 থেকে চলে। CocoaPods হলে:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '0.2.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.0.0'
 ```
 
 ```swift
@@ -133,6 +133,7 @@ watchAxios(axiosInstance);
 - যে সমস্যা ফোনের Settings থেকে ঠিক করা যায়, সেখানে "আবার চেষ্টা"-র বদলে "সেটিংস" বোতাম থাকে, আর চাপলে ঠিক পাতাটা
   খোলে। iPhone-এ এটা শুধু "এই অ্যাপের ডেটা বন্ধ" ব্যানারে, কারণ iOS অ্যাপকে অন্য পাতা খুলতে দেয় না। না চাইলে
   `settingsButton`-এ `false` দিন।
+- "আবার চেষ্টা" চাপলে চেক শেষ না হওয়া পর্যন্ত ব্যানারে "দেখা হচ্ছে…" লেখা থাকে (1.0.0 থেকে)।
 - কোনো ব্যানার না চাইলে তার নাম `ConnectionConfig`-এর `hiddenBanners`-এ দিন (Swift-এ `ConnectionOptions`)।
 - ফোনে animation কমানো থাকলে ব্যানার পিছলে আসে না।
 - তৈরি লেখা বাংলা ও ইংরেজিতে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।

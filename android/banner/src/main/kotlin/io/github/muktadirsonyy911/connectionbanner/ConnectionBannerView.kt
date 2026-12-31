@@ -50,8 +50,13 @@ public class ConnectionBannerView @JvmOverloads constructor(
             if (isAttachedToWindow) value?.addListener(listener)
         }
 
-    private val listener = ConnectionListener { show(it.banner) }
+    private val listener = ConnectionListener {
+        checking = it.checking
+        show(it.banner)
+        fillMessage()
+    }
     private var shown: BannerType? = null
+    private var checking = false
 
     private val icon = ImageView(context).apply {
         setPadding(dp(7), dp(7), dp(7), dp(7))
@@ -219,14 +224,13 @@ public class ConnectionBannerView @JvmOverloads constructor(
     }
 
     private fun fill(type: BannerType) {
-        val texts = style.texts ?: BannerTexts.forLanguage(language())
+        val texts = texts()
         setBackgroundColor(style.colors.of(type))
         icon.setImageResource(type.iconRes)
         title.text = texts.title(type)
-        message.text = texts.message(type)
         setLook(title, style.titleTextAppearance, Typeface.BOLD)
         setLook(message, style.messageTextAppearance, Typeface.NORMAL)
-        val settings = style.settingsButton && type.hasSettings
+        val settings = hasSettings(type)
         button.text = if (settings) texts.settings else texts.retry
         button.setOnClickListener {
             if (settings) monitor?.openSettings(type) else monitor?.checkNow()
@@ -238,6 +242,19 @@ public class ConnectionBannerView @JvmOverloads constructor(
             if (style.dismissible && type != BannerType.BACK_ONLINE) VISIBLE else GONE
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
     }
+
+    /** "Checking…" takes the place of the message, at the same height, so nothing moves. */
+    private fun fillMessage() {
+        val type = shown ?: return
+        val words = if (checking) texts().checking else texts().message(type)
+        message.minHeight = if (checking) message.height else 0
+        if (message.text.toString() != words) message.text = words
+        button.alpha = if (checking && !hasSettings(type)) 0.5f else 1f
+    }
+
+    private fun hasSettings(type: BannerType) = style.settingsButton && type.hasSettings
+
+    private fun texts() = style.texts ?: BannerTexts.forLanguage(language())
 
     private fun language(): String = resources.configuration.locales[0].language
 

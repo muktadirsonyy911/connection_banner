@@ -39,7 +39,7 @@ class ConnectionBannerWeb implements ConnectionSource {
   }
 
   @override
-  void checkNow() => _engine?.check();
+  void checkNow() => _engine?.retry();
 
   @override
   void openSettings(BannerKind kind) {} // A page can't open them.

@@ -24,5 +24,7 @@ for dir in flutter/connection_banner/android/maven react-native/android/maven; d
   rm -rf "$dir"
   mkdir -p "$dir/$core"
   cp -R "build/localMaven/$core/." "$dir/$core/"
+  # Signatures are for Maven Central only.
+  find "$dir" -name '*.asc*' -type f -delete
 done
 echo "Synced."

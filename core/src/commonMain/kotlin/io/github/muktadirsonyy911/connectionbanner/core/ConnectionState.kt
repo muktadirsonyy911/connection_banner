@@ -1,5 +1,6 @@
 package io.github.muktadirsonyy911.connectionbanner.core
 
+import kotlin.jvm.JvmOverloads
 import kotlin.jvm.JvmStatic
 
 /** What the app can reach right now. [wireName] is the name used by every platform's bridge. */
@@ -66,18 +67,24 @@ public enum class BannerType(public val wireName: String, public val canRetry: B
 
 internal expect val settingsBanners: Set<BannerType>
 
-public data class ConnectionState(
+public data class ConnectionState @JvmOverloads constructor(
     public val status: ConnectionStatus,
     /** The banner to show now, or null for none. */
     public val banner: BannerType?,
     /** Goes up by one each time the app gets back online: retry failed screens when it changes. */
     public val reconnectCount: Int,
+    /**
+     * True while a check asked for with [ConnectionMonitor.checkNow] (the banner's "Retry") runs,
+     * as long as the app is not online. The checks the monitor makes by itself don't count.
+     */
+    public val checking: Boolean = false,
 ) {
     /** For the Flutter and React Native bridges. No "banner" key means no banner. */
     public fun toMap(): Map<String, Any> = buildMap {
         put("status", status.wireName)
         banner?.let { put("banner", it.wireName) }
         put("reconnectCount", reconnectCount)
+        put("checking", checking)
     }
 }
 

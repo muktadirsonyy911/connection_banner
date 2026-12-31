@@ -41,6 +41,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -159,6 +161,7 @@ public fun ConnectionBannerHost(
                     type = type,
                     atBottom = atBottom,
                     texts = words,
+                    checking = state.checking,
                     color = Color(colors.of(type)),
                     titleStyle = TextStyle(
                         color = Color.White,
@@ -202,6 +205,7 @@ private fun Banner(
     type: BannerType,
     atBottom: Boolean,
     texts: BannerTexts,
+    checking: Boolean,
     color: Color,
     titleStyle: TextStyle,
     messageStyle: TextStyle,
@@ -243,12 +247,21 @@ private fun Banner(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            BasicText(
-                texts.message(type),
-                style = messageStyle,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // "Checking…" takes the place of the message, at the same height, so nothing moves.
+            Box {
+                BasicText(
+                    texts.message(type),
+                    modifier = if (checking) {
+                        Modifier.alpha(0f).clearAndSetSemantics {}
+                    } else {
+                        Modifier
+                    },
+                    style = messageStyle,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (checking) BasicText(texts.checking, style = messageStyle, maxLines = 1)
+            }
         }
         if (onButton != null) {
             Box(
@@ -258,7 +271,14 @@ private fun Banner(
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
-            ) { BasicText(button, style = titleStyle, maxLines = 1) }
+            ) {
+                BasicText(
+                    button,
+                    modifier = Modifier.alpha(if (checking && button == texts.retry) 0.5f else 1f),
+                    style = titleStyle,
+                    maxLines = 1,
+                )
+            }
         }
         if (onDismiss != null) {
             Image(

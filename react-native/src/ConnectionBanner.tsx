@@ -78,7 +78,7 @@ function BannerSlot({
 }: Pick<ConnectionBannerProviderProps, 'renderBanner'> & {
   bannerStyle: BannerStyle;
 }) {
-  const { banner } = useConnection();
+  const { banner, checking } = useConnection();
   const atBottom = bannerStyle.position === 'bottom';
   const inset = useInset(atBottom);
   const keyboard = useKeyboard(atBottom);
@@ -134,6 +134,7 @@ function BannerSlot({
         ) : (
           <Banner
             type={shown}
+            checking={checking}
             topInset={atBottom ? 0 : inset}
             bottomInset={atBottom && lift === 0 ? inset : 0}
             bannerStyle={bannerStyle}
@@ -146,11 +147,13 @@ function BannerSlot({
 
 function Banner({
   type,
+  checking,
   topInset,
   bottomInset,
   bannerStyle,
 }: {
   type: BannerType;
+  checking: boolean;
   topInset: number;
   bottomInset: number;
   bannerStyle: BannerStyle;
@@ -158,6 +161,7 @@ function Banner({
   const words = wordsFor(bannerStyle.language);
   const { title, message } = own(bannerStyle.texts, type) ?? words.texts[type];
   const settings = (bannerStyle.settingsButton ?? true) && hasSettings(type);
+  const checkingText = bannerStyle.checkingLabel ?? words.checking;
   const canRetry = type !== 'slow' && type !== 'back_online';
   const canDismiss =
     (bannerStyle.dismissible ?? true) && type !== 'back_online';
@@ -180,17 +184,32 @@ function Banner({
         accessible
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        accessibilityLabel={`${title}. ${message}`}
+        accessibilityLabel={`${title}. ${checking ? checkingText : message}`}
       >
         <Text style={[styles.title, bannerStyle.titleStyle]} numberOfLines={1}>
           {title}
         </Text>
-        <Text
-          style={[styles.message, bannerStyle.messageStyle]}
-          numberOfLines={2}
-        >
-          {message}
-        </Text>
+        <View>
+          <Text
+            style={[
+              styles.message,
+              bannerStyle.messageStyle,
+              checking && styles.hidden,
+            ]}
+            numberOfLines={2}
+          >
+            {message}
+          </Text>
+          {/* In the place of the message, at the same height, so nothing moves. */}
+          {checking && (
+            <Text
+              style={[styles.message, bannerStyle.messageStyle, styles.over]}
+              numberOfLines={1}
+            >
+              {checkingText}
+            </Text>
+          )}
+        </View>
       </View>
       {(settings || canRetry) && (
         <Pressable
@@ -200,7 +219,10 @@ function Banner({
               ? () => ConnectionMonitor.openSettings(type)
               : ConnectionMonitor.checkNow
           }
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.button,
+            (pressed || (checking && !settings)) && styles.pressed,
+          ]}
         >
           <Text
             style={[styles.title, bannerStyle.titleStyle]}
@@ -328,4 +350,6 @@ const styles = StyleSheet.create({
   },
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.5 },
+  hidden: { opacity: 0 },
+  over: { position: 'absolute', top: 0, start: 0, end: 0 },
 });

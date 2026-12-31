@@ -90,6 +90,9 @@ public struct ConnectionState: Equatable, Sendable {
     public var banner: BannerKind?
     /// Goes up by one each time the app gets back online.
     public var reconnectCount = 0
+    /// True while a check asked for with `checkNow()` (the banner's "Retry") runs, as long as the
+    /// app is not online.
+    public var checking = false
 }
 
 extension ConnectionState {
@@ -97,6 +100,7 @@ extension ConnectionState {
         status = ConnectionStatus(rawValue: core.status.wireName) ?? .connected
         banner = core.banner.flatMap { BannerKind(rawValue: $0.wireName) }
         reconnectCount = Int(core.reconnectCount)
+        checking = core.checking
     }
 }
 

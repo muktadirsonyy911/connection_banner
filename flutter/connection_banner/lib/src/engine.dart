@@ -56,6 +56,7 @@ class ConnectionEngine {
   static const int _apiTimesKept = 5;
   static const int _apiTimesNeeded = 3;
   static const Duration _serverDownLongest = Duration(seconds: 30);
+  static const int _retryShownMs = 800;
 
   /// A gateway whose server is down (502 to 504), or a network that wants a
   /// sign-in (511).
@@ -81,6 +82,10 @@ class ConnectionEngine {
   bool _foreground = true;
   bool _checking = false;
   bool _checkAgain = false;
+
+  /// When the user asked for the check that runs, or null.
+  int? _retryAtMs;
+  void Function()? _cancelRetryEnd;
 
   /// Goes up on each network change: a check started before it is out of date.
   int _epoch = 0;
@@ -140,6 +145,34 @@ class ConnectionEngine {
     _publish();
   }
 
+  /// The user asks for a check, and sees that it runs.
+  void retry() {
+    if (!_foreground) return;
+    _cancelRetryEnd?.call();
+    _retryAtMs = _platform.nowMs();
+    _publish();
+    check();
+  }
+
+  /// A check can fail in a few ms: "Checking…" stays long enough to be seen.
+  void _endRetry() {
+    final int? since = _retryAtMs;
+    if (since == null) return;
+    final int left = _status.isOnline
+        ? 0
+        : since + _retryShownMs - _platform.nowMs();
+    _cancelRetryEnd?.call();
+    if (left > 0) {
+      _cancelRetryEnd = _platform.schedule(
+        Duration(milliseconds: left),
+        _endRetry,
+      );
+    } else {
+      _retryAtMs = null;
+      _publish();
+    }
+  }
+
   /// One check at a time; asking during a check runs one more after it.
   void check() {
     if (!_foreground) return; // Coming to the foreground checks again.
@@ -189,6 +222,7 @@ class ConnectionEngine {
       return;
     }
     _settled = true;
+    _endRetry();
     _scheduleNext();
   }
 
@@ -272,6 +306,7 @@ class ConnectionEngine {
       status: _status,
       banner: _banner,
       reconnectCount: _reconnectCount,
+      checking: _retryAtMs != null && !_status.isOnline,
     );
     if (next == info) return;
     info = next;
