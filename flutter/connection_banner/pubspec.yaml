@@ -1,6 +1,6 @@
 name: connection_banner
 description: Tells apart offline, slow, server down and Wi-Fi sign-in, shows a banner for it, and retries failed screens when the app is back online.
-version: 0.2.0
+version: 1.0.0
 repository: https://github.com/muktadirsonyy911/connection_banner
 
 screenshots:
