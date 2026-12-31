@@ -27,6 +27,8 @@ else below is optional.
 
 <img src="docs/banners.png" width="390" alt="The ten banners: no connection, mobile data, Wi-Fi or VPN without internet, data off for the app, wrong clock, server unreachable, Wi-Fi sign-in, slow, back online">
 
+<sub>As on Android. On an iPhone only "Data is off for this app" has "Settings"; the others have "Retry".</sub>
+
 | Status | Banner | Meaning |
 |---|---|---|
 | `connected` | | The server answers quickly |

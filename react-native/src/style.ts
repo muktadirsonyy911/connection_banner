@@ -71,17 +71,17 @@ const ENGLISH: Words = {
     mobile_no_internet: {
       title: 'Mobile data has no internet',
       message:
-        "You're connected, but offline. Check your data balance or signal.",
+        "Connected, but offline. Check your data balance or signal.",
     },
     wifi_no_internet: {
       title: 'Wi-Fi has no internet',
       message:
-        "You're connected, but offline. Check your router or use mobile data.",
+        "Connected, but offline. Check your router or use mobile data.",
     },
     vpn_no_internet: {
       title: 'VPN has no internet',
       message:
-        "You're connected, but offline. Check your VPN or turn it off.",
+        "Connected, but offline. Check your VPN or turn it off.",
     },
     app_blocked: {
       title: 'Data is off for this app',
@@ -91,7 +91,7 @@ const ENGLISH: Words = {
     wrong_clock: {
       title: 'Check your date and time',
       message:
-        "Your phone's clock seems wrong. Set it to automatic in Settings.",
+        "The clock seems wrong. Set it to automatic in Settings.",
     },
     server_unreachable: {
       title: "Can't reach the server",

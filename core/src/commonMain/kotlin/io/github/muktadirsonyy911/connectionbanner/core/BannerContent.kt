@@ -54,15 +54,15 @@ public class BannerTexts private constructor(
                 ),
                 BannerType.MOBILE_NO_INTERNET to Pair(
                     "Mobile data has no internet",
-                    "You're connected, but offline. Check your data balance or signal.",
+                    "Connected, but offline. Check your data balance or signal.",
                 ),
                 BannerType.WIFI_NO_INTERNET to Pair(
                     "Wi-Fi has no internet",
-                    "You're connected, but offline. Check your router or use mobile data.",
+                    "Connected, but offline. Check your router or use mobile data.",
                 ),
                 BannerType.VPN_NO_INTERNET to Pair(
                     "VPN has no internet",
-                    "You're connected, but offline. Check your VPN or turn it off.",
+                    "Connected, but offline. Check your VPN or turn it off.",
                 ),
                 BannerType.APP_BLOCKED to Pair(
                     "Data is off for this app",
@@ -70,7 +70,7 @@ public class BannerTexts private constructor(
                 ),
                 BannerType.WRONG_CLOCK to Pair(
                     "Check your date and time",
-                    "Your phone's clock seems wrong. Set it to automatic in Settings.",
+                    "The clock seems wrong. Set it to automatic in Settings.",
                 ),
                 BannerType.SERVER_UNREACHABLE to Pair(
                     "Can't reach the server",

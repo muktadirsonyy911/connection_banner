@@ -18,11 +18,11 @@
   "texts": {
     "en": {
       "offline": ["No internet connection", "Check your Wi-Fi or mobile data. We'll reconnect automatically."],
-      "mobile_no_internet": ["Mobile data has no internet", "You're connected, but offline. Check your data balance or signal."],
-      "wifi_no_internet": ["Wi-Fi has no internet", "You're connected, but offline. Check your router or use mobile data."],
-      "vpn_no_internet": ["VPN has no internet", "You're connected, but offline. Check your VPN or turn it off."],
+      "mobile_no_internet": ["Mobile data has no internet", "Connected, but offline. Check your data balance or signal."],
+      "wifi_no_internet": ["Wi-Fi has no internet", "Connected, but offline. Check your router or use mobile data."],
+      "vpn_no_internet": ["VPN has no internet", "Connected, but offline. Check your VPN or turn it off."],
       "app_blocked": ["Data is off for this app", "Allow it to use data in Settings, or connect to Wi-Fi."],
-      "wrong_clock": ["Check your date and time", "Your phone's clock seems wrong. Set it to automatic in Settings."],
+      "wrong_clock": ["Check your date and time", "The clock seems wrong. Set it to automatic in Settings."],
       "server_unreachable": ["Can't reach the server", "Your internet is working. Please try again in a few minutes."],
       "captive_portal": ["Wi-Fi sign-in needed", "Sign in from your browser, or switch to mobile data."],
       "slow": ["Slow connection", "Some content may take longer to load."],

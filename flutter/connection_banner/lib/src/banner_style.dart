@@ -122,17 +122,15 @@ const _Words _english = (
     ),
     BannerKind.mobileNoInternet: (
       title: 'Mobile data has no internet',
-      message:
-          "You're connected, but offline. Check your data balance or signal.",
+      message: "Connected, but offline. Check your data balance or signal.",
     ),
     BannerKind.wifiNoInternet: (
       title: 'Wi-Fi has no internet',
-      message:
-          "You're connected, but offline. Check your router or use mobile data.",
+      message: "Connected, but offline. Check your router or use mobile data.",
     ),
     BannerKind.vpnNoInternet: (
       title: 'VPN has no internet',
-      message: "You're connected, but offline. Check your VPN or turn it off.",
+      message: "Connected, but offline. Check your VPN or turn it off.",
     ),
     BannerKind.appBlocked: (
       title: 'Data is off for this app',
@@ -140,8 +138,7 @@ const _Words _english = (
     ),
     BannerKind.wrongClock: (
       title: 'Check your date and time',
-      message:
-          "Your phone's clock seems wrong. Set it to automatic in Settings.",
+      message: "The clock seems wrong. Set it to automatic in Settings.",
     ),
     BannerKind.serverUnreachable: (
       title: "Can't reach the server",
