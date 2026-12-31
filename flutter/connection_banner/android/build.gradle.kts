@@ -27,5 +27,5 @@ android {
 }
 
 dependencies {
-    implementation("io.github.muktadirsonyy911:connection-banner-core-android:0.1.1")
+    implementation("io.github.muktadirsonyy911:connection-banner-core-android:0.2.0")
 }
