@@ -40,6 +40,8 @@ kotlin {
         namespace = "io.github.muktadirsonyy911.connectionbanner.core"
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
+        // Else it is our compileSdk, and apps on an older one don't build.
+        aarMetadata { minCompileSdk = libs.versions.minSdk.get().toInt() }
         compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11) }
         withHostTest {}
     }

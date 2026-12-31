@@ -10,7 +10,7 @@ public struct BannerStyle {
     public var texts: [BannerKind: (title: String, message: String)] = [:]
     /// Replaces the colours of some banners. The text is white.
     public var colors: [BannerKind: Color] = [:]
-    /// Language of the built-in words ("bn", "en"); nil follows the app.
+    /// Language of the built-in words ("en", "bn", "hi", "ar", "es"); nil follows the app.
     public var language: String?
     /// Font, size and weight of the title (one line) and the button.
     public var titleFont: Font = .subheadline.weight(.semibold)

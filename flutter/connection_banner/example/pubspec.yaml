@@ -11,7 +11,7 @@ dependencies:
 
   connection_banner:
     path: ../
-  connection_banner_dio: ^0.1.0
+  connection_banner_dio: ^1.0.0
   dio: ^5.9.0
 
 # So that connection_banner_dio uses the package in this folder too.
@@ -21,6 +21,8 @@ dependency_overrides:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0

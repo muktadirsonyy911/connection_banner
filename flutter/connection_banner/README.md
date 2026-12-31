@@ -26,6 +26,9 @@ MaterialApp(
 )
 ```
 
+It needs Flutter 3.35, Android 7 and iOS 15. If the iOS build asks for it, set the deployment target to
+15.0 in Xcode.
+
 That's all: no permissions to add and no native code to write. Turn on airplane mode to see the
 banner. It works with `MaterialApp.router`, `CupertinoApp` and `WidgetsApp` too.
 
@@ -115,7 +118,8 @@ final message = switch (ConnectionMonitor.instance.value.status) {
 
 `ConnectionMonitor.instance` is a `ValueListenable`: a `ValueListenableBuilder` follows it.
 
-**Change the look and the words.** English and Bangla are built in and follow the app's language.
+**Change the look and the words.** English, Bangla, Hindi, Arabic and Spanish are built
+in and follow the app's language.
 
 ```dart
 ConnectionBanner.init(

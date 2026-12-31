@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+New: Hindi, Arabic and Spanish, next to English and Bangla. They follow the language of the phone, so
+users with one of these languages now see it in place of English. To keep English, set
+`bannerStyle={{ language: 'en' }}`.
+
+Fixed: a new React Native 0.80 app did not build on Android, because the library asked for `compileSdk` 36.
+
 ## 1.0.0
 
 The first stable version: from here on, a change that breaks your code comes only with 2.0.0.

@@ -48,6 +48,38 @@ jobs:
       - run: flutter analyze . && flutter test
         working-directory: flutter/connection_banner_dio
 
+  # The oldest version the package promises.
+  flutter-oldest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.35.0 }
+      - run: flutter analyze lib && flutter test
+        working-directory: flutter/connection_banner
+      - name: Build a new app
+        run: |
+          flutter create --platforms android "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          flutter pub add connection_banner --path "$GITHUB_WORKSPACE/flutter/connection_banner"
+          flutter build apk --release --target-platform android-arm64
+
+  # With the native code, which the other Flutter tests replace.
+  flutter-ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: |
+          device=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$device" && xcrun simctl bootstatus "$device"
+          flutter test integration_test -d "$device"
+        working-directory: flutter/connection_banner/example
+
   react-native:
     runs-on: ubuntu-latest
     steps:
@@ -61,6 +93,10 @@ jobs:
   react-native-android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['', '0.80.0'] # The latest, and the oldest the package promises.
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -69,10 +105,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
         working-directory: react-native
-      - run: ./scripts/rn-app.sh "$RUNNER_TEMP/rn"
+      - run: ./scripts/rn-app.sh "$RUNNER_TEMP/rn" ${{ matrix.version }}
       - name: Build
         run: |
           cd "$RUNNER_TEMP/rn/RnExample/android"
+          ./gradlew generateCodegenArtifactsFromSchema
           ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
           grep ConnectionBannerPackage app/build/generated/autolinking/src/main/java/com/facebook/react/PackageList.java
 

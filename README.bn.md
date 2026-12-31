@@ -45,12 +45,16 @@ Install করুন, তারপর নিজের সার্ভারে�
 যায়। সার্ভার ডাউন থাকলে বিরতি ধীরে ধীরে বেড়ে ৩০ সেকেন্ড পর্যন্ত হয়। অ্যাপ background-এ থাকলে কিছু যায় না।
 সার্ভার সাড়া না দিলে Google ও Cloudflare-এর connectivity check দেখে বোঝা হয় সার্ভার ডাউন, নাকি ইন্টারনেটই নেই। ফোনের network event আর আপনার API কলের ফল থেকেও সাথে সাথে বোঝা যায়।
 
+## কী লাগবে
+
+Android 7 (API 24), iOS 15, Flutter 3.35, React Native 0.80 (New Architecture), অথবা এর পরের যেকোনো version।
+
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:1.0.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.0.0")  // ঐচ্ছিক
-implementation("io.github.muktadirsonyy911:connection-banner-compose:1.0.0") // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner:1.1.0")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.1.0")  // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner-compose:1.1.0") // ঐচ্ছিক
 ```
 
 `Application.onCreate`-এ এক লাইন লিখলেই সব activity-তে ব্যানার আসবে। Kotlin আর Java-তে প্রায় একই:
@@ -72,7 +76,7 @@ Compose-এ `rememberConnectionState()` থেকে অবস্থা পা�
 Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner` যোগ করুন। iOS 15 থেকে চলে। CocoaPods হলে:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.0.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.1.0'
 ```
 
 ```swift
@@ -136,4 +140,4 @@ watchAxios(axiosInstance);
 - "আবার চেষ্টা" চাপলে চেক শেষ না হওয়া পর্যন্ত ব্যানারে "দেখা হচ্ছে…" লেখা থাকে (1.0.0 থেকে)।
 - কোনো ব্যানার না চাইলে তার নাম `ConnectionConfig`-এর `hiddenBanners`-এ দিন (Swift-এ `ConnectionOptions`)।
 - ফোনে animation কমানো থাকলে ব্যানার পিছলে আসে না।
-- তৈরি লেখা বাংলা ও ইংরেজিতে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।
+- তৈরি লেখা বাংলা, ইংরেজি, হিন্দি, আরবি ও স্প্যানিশে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।

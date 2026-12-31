@@ -10,7 +10,7 @@ Ten situations, each with its own message, and the same on iPhone and Android. [
 
 ## Start
 
-React Native 0.80 or later, with the New Architecture.
+React Native 0.80 or later, with the New Architecture. Android 7 and iOS 15 or later.
 
 ```bash
 npm install react-native-connection-banner
@@ -33,6 +33,10 @@ export default function Root() {
 
 That's all: no permissions to add and no native code to write. Build the app again, then turn on
 airplane mode to see the banner. It has native code, so Expo Go can't run it.
+
+On React Native 0.80, a first Android release build can stop with "given source ... which is not an
+existing directory". That is React Native's own, with any library that has native code of this kind; run
+`./gradlew generateCodegenArtifactsFromSchema` once before it.
 
 ## What it tells apart
 

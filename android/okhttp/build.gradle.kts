@@ -9,7 +9,11 @@ plugins {
 android {
     namespace = "io.github.muktadirsonyy911.connectionbanner.okhttp"
     compileSdk = libs.versions.compileSdk.get().toInt()
-    defaultConfig { minSdk = libs.versions.minSdk.get().toInt() }
+    defaultConfig {
+        minSdk = libs.versions.minSdk.get().toInt()
+        // Else it is our compileSdk, and apps on an older one don't build.
+        aarMetadata { minCompileSdk = libs.versions.minSdk.get().toInt() }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

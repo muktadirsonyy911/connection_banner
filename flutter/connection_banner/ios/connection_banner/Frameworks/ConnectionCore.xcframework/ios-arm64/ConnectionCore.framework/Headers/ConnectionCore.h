@@ -197,11 +197,17 @@ __attribute__((swift_name("BannerTexts.Companion")))
 + (instancetype)allocWithZone:(struct _NSZone *)zone __attribute__((unavailable));
 + (instancetype)companion __attribute__((swift_name("init()")));
 @property (class, readonly, getter=shared) ConnectionCoreBannerTextsCompanion *shared __attribute__((swift_name("shared")));
+- (ConnectionCoreBannerTexts *)arabic __attribute__((swift_name("arabic()")));
 - (ConnectionCoreBannerTexts *)bangla __attribute__((swift_name("bangla()")));
 - (ConnectionCoreBannerTexts *)english __attribute__((swift_name("english()")));
 
-/** Bangla for "bn" (also "bn-BD", "bn_BD"); English for everything else. */
+/**
+ * Bangla ("bn"), Hindi ("hi"), Arabic ("ar") or Spanish ("es"), with or without a region
+ * ("bn-BD", "bn_BD"); English for everything else.
+ */
 - (ConnectionCoreBannerTexts *)forLanguageLanguageTag:(NSString *)languageTag __attribute__((swift_name("forLanguage(languageTag:)")));
+- (ConnectionCoreBannerTexts *)hindi __attribute__((swift_name("hindi()")));
+- (ConnectionCoreBannerTexts *)spanish __attribute__((swift_name("spanish()")));
 @end
 
 __attribute__((swift_name("KotlinComparable")))

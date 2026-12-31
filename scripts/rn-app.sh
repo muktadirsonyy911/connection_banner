@@ -1,14 +1,14 @@
 #!/bin/bash
 # Makes a new React Native app that uses the package the way npm delivers it,
-# so CI builds what users install: scripts/rn-app.sh <new folder>
+# so CI builds what users install: scripts/rn-app.sh <new folder> [React Native version]
 # Needs "npm ci" to have run in react-native/.
 set -euo pipefail
-[ $# = 1 ] || { echo "usage: scripts/rn-app.sh <new folder>" >&2; exit 1; }
+[ $# = 1 ] || [ $# = 2 ] || { echo "usage: scripts/rn-app.sh <new folder> [React Native version]" >&2; exit 1; }
 [ ! -e "$1" ] || { echo "$1 already exists" >&2; exit 1; }
 mkdir -p "$1"
 out="$(cd "$1" && pwd)"
 cd "$(dirname "$0")/../react-native"
-version=$(node -p "require('./package.json').devDependencies['react-native']")
+version=${2:-$(node -p "require('./package.json').devDependencies['react-native']")}
 npm pack --silent --pack-destination "$out" > /dev/null
 
 cd "$out"

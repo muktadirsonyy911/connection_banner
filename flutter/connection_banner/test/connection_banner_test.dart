@@ -68,7 +68,7 @@ void main() {
         jsonDecode(File('../../spec/banner.json').readAsStringSync())
             as Map<String, dynamic>;
     const BannerStyle style = BannerStyle();
-    for (final String language in ['en', 'bn']) {
+    for (final String language in ['en', 'bn', 'hi', 'ar', 'es']) {
       final Map<String, dynamic> want =
           (spec['texts'] as Map<String, dynamic>)[language]
               as Map<String, dynamic>;
@@ -304,6 +304,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ইন্টারনেট সংযোগ নেই'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Arabic reads from the right, whatever way the app is laid out', (
+    tester,
+  ) async {
+    for (final (String language, TextDirection direction) in [
+      ('ar', TextDirection.rtl),
+      ('hi', TextDirection.ltr),
+      ('en', TextDirection.ltr),
+    ]) {
+      final BannerStyle style = BannerStyle(languageCode: language);
+      await tester.pumpWidget(_app(style: style));
+      monitor.debugSet(_offline);
+      await tester.pumpAndSettle();
+      final BannerText text = style.textOf(BannerKind.offline, 'en');
+      for (final String words in [text.title, text.message]) {
+        expect(tester.widget<Text>(find.text(words)).textDirection, direction);
+      }
+    }
   });
 
   testWidgets("MaterialApp's fallback text style stays out", (tester) async {

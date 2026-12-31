@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -164,12 +165,15 @@ public fun ConnectionBannerHost(
                     checking = state.checking,
                     color = Color(colors.of(type)),
                     titleStyle = TextStyle(
+                        // By its own words, for Arabic in an app laid out left to right.
+                        textDirection = TextDirection.Content,
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = fontFamily,
                     ).merge(titleStyle),
                     messageStyle = TextStyle(
+                        textDirection = TextDirection.Content,
                         color = Color.White.copy(alpha = 0.9f),
                         fontSize = 12.sp,
                         fontFamily = fontFamily,

@@ -7,7 +7,7 @@ export interface BannerText {
 }
 
 export interface BannerStyle {
-  /** Language of the built-in words. Default: the phone's, "bn" or "en". */
+  /** Language of the built-in words. "en", "bn", "hi", "ar" or "es". Default: the phone's. */
   language?: string;
   /** Replaces the words of some banners. */
   texts?: Partial<Record<BannerType, BannerText>>;
@@ -178,6 +178,160 @@ const BANGLA: Words = {
   dismiss: 'বন্ধ করুন',
 };
 
+const HINDI: Words = {
+  texts: {
+    offline: {
+      title: 'इंटरनेट कनेक्शन नहीं है',
+      message: 'Wi-Fi या मोबाइल डेटा देखें। कनेक्शन अपने आप जुड़ जाएगा।',
+    },
+    mobile_no_internet: {
+      title: 'मोबाइल डेटा में इंटरनेट नहीं',
+      message: 'डेटा चालू है, पर इंटरनेट नहीं। बैलेंस या सिग्नल देखें।',
+    },
+    wifi_no_internet: {
+      title: 'Wi-Fi में इंटरनेट नहीं',
+      message: 'Wi-Fi जुड़ा है, पर इंटरनेट नहीं। राउटर या मोबाइल डेटा देखें।',
+    },
+    vpn_no_internet: {
+      title: 'VPN में इंटरनेट नहीं',
+      message: 'VPN जुड़ा है, पर इंटरनेट नहीं। VPN बंद करके देखें।',
+    },
+    app_blocked: {
+      title: 'इस ऐप का डेटा बंद है',
+      message: 'सेटिंग में डेटा चालू करें या Wi-Fi से जुड़ें।',
+    },
+    wrong_clock: {
+      title: 'तारीख और समय देखें',
+      message: 'फ़ोन का समय गलत लगता है। सेटिंग में ऑटोमैटिक करें।',
+    },
+    server_unreachable: {
+      title: 'सर्वर से संपर्क नहीं हो रहा',
+      message: 'आपका इंटरनेट चल रहा है। कुछ मिनट बाद फिर कोशिश करें।',
+    },
+    captive_portal: {
+      title: 'Wi-Fi में साइन इन करें',
+      message: 'ब्राउज़र से साइन इन करें या मोबाइल डेटा इस्तेमाल करें।',
+    },
+    slow: {
+      title: 'धीमा कनेक्शन',
+      message: 'कुछ चीज़ें लोड होने में ज़्यादा समय लग सकता है।',
+    },
+    back_online: {
+      title: 'फिर से ऑनलाइन',
+      message: 'आपका कनेक्शन वापस आ गया है।',
+    },
+  },
+  retry: 'फिर कोशिश',
+  settings: 'सेटिंग',
+  checking: 'जाँच हो रही है…',
+  dismiss: 'बंद करें',
+};
+
+const ARABIC: Words = {
+  texts: {
+    offline: {
+      title: 'لا يوجد اتصال بالإنترنت',
+      message: 'تحقق من Wi-Fi أو بيانات الجوال. سنعيد الاتصال تلقائيًا.',
+    },
+    mobile_no_internet: {
+      title: 'بيانات الجوال بلا إنترنت',
+      message: 'متصل، لكن بلا إنترنت. تحقق من الرصيد أو الإشارة.',
+    },
+    wifi_no_internet: {
+      title: 'شبكة Wi-Fi بلا إنترنت',
+      message: 'متصل، لكن بلا إنترنت. تحقق من الراوتر أو استخدم بيانات الجوال.',
+    },
+    vpn_no_internet: {
+      title: 'اتصال VPN بلا إنترنت',
+      message: 'متصل، لكن بلا إنترنت. تحقق من VPN أو أوقفه.',
+    },
+    app_blocked: {
+      title: 'البيانات متوقفة لهذا التطبيق',
+      message: 'اسمح له باستخدام البيانات من الإعدادات، أو اتصل بشبكة Wi-Fi.',
+    },
+    wrong_clock: {
+      title: 'تحقق من التاريخ والوقت',
+      message: 'يبدو أن الوقت غير صحيح. اضبطه تلقائيًا من الإعدادات.',
+    },
+    server_unreachable: {
+      title: 'تعذر الوصول إلى الخادم',
+      message: 'الإنترنت لديك يعمل. حاول مرة أخرى بعد بضع دقائق.',
+    },
+    captive_portal: {
+      title: 'يلزم تسجيل الدخول إلى Wi-Fi',
+      message: 'سجّل الدخول من المتصفح، أو استخدم بيانات الجوال.',
+    },
+    slow: {
+      title: 'الاتصال بطيء',
+      message: 'قد يستغرق تحميل بعض المحتوى وقتًا أطول.',
+    },
+    back_online: {
+      title: 'عاد الاتصال',
+      message: 'تمت استعادة اتصالك بالإنترنت.',
+    },
+  },
+  retry: 'أعد المحاولة',
+  settings: 'الإعدادات',
+  checking: 'جارٍ التحقق…',
+  dismiss: 'إغلاق',
+};
+
+const SPANISH: Words = {
+  texts: {
+    offline: {
+      title: 'Sin conexión a internet',
+      message: 'Revisa el Wi-Fi o tus datos. Te reconectaremos.',
+    },
+    mobile_no_internet: {
+      title: 'Datos sin internet',
+      message: 'Conectado, sin internet. Revisa tu saldo o la señal.',
+    },
+    wifi_no_internet: {
+      title: 'Wi-Fi sin internet',
+      message: 'Conectado, sin internet. Revisa el router o usa tus datos.',
+    },
+    vpn_no_internet: {
+      title: 'VPN sin internet',
+      message: 'Conectado, sin internet. Revisa la VPN o apágala.',
+    },
+    app_blocked: {
+      title: 'La app no tiene datos',
+      message: 'Actívalos en Ajustes o conéctate a una red Wi-Fi.',
+    },
+    wrong_clock: {
+      title: 'Revisa la fecha y la hora',
+      message: 'La hora parece incorrecta. Ponla en automático en Ajustes.',
+    },
+    server_unreachable: {
+      title: 'El servidor no responde',
+      message: 'Tu internet funciona. Inténtalo en unos minutos.',
+    },
+    captive_portal: {
+      title: 'Inicia sesión en el Wi-Fi',
+      message: 'Hazlo desde el navegador o usa los datos móviles.',
+    },
+    slow: {
+      title: 'Conexión lenta',
+      message: 'Parte del contenido puede tardar más en cargar.',
+    },
+    back_online: {
+      title: 'De nuevo en línea',
+      message: 'Se ha restablecido tu conexión.',
+    },
+  },
+  retry: 'Reintentar',
+  settings: 'Ajustes',
+  checking: 'Comprobando…',
+  dismiss: 'Cerrar',
+};
+
+const BY_LANGUAGE: Record<string, Words> = {
+  bn: BANGLA,
+  hi: HINDI,
+  ar: ARABIC,
+  es: SPANISH,
+};
+
 const phoneLanguage = (): string => {
   try {
     return Intl.DateTimeFormat().resolvedOptions().locale;
@@ -187,7 +341,7 @@ const phoneLanguage = (): string => {
 };
 
 export function wordsFor(language: string = phoneLanguage()): Words {
-  return language.toLowerCase().split(/[-_]/)[0] === 'bn' ? BANGLA : ENGLISH;
+  return BY_LANGUAGE[language.toLowerCase().split(/[-_]/)[0] ?? ''] ?? ENGLISH;
 }
 
 const NO_INTERNET: BannerType[] = [

@@ -52,7 +52,7 @@ beforeEach(() => jest.clearAllMocks());
 
 test('words and colours match spec/banner.json', () => {
   expect(COLORS).toEqual(spec.colors);
-  for (const language of ['en', 'bn']) {
+  for (const language of ['en', 'bn', 'hi', 'ar', 'es']) {
     const { retry, settings, checking, dismiss, ...texts } = spec.texts[language];
     const words = wordsFor(language);
     expect(words.retry).toBe(retry);

@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'connection_banner'
-  s.version = '1.0.0'
+  s.version = '1.1.0'
   s.summary = 'Connection banner for Flutter.'
   s.homepage = 'https://github.com/muktadirsonyy911/connection_banner'
   s.license = { :type => 'MIT', :file => '../LICENSE' }

@@ -47,6 +47,54 @@
       "settings": "সেটিংস",
       "checking": "দেখা হচ্ছে…",
       "dismiss": "বন্ধ করুন"
+    },
+    "hi": {
+      "offline": ["इंटरनेट कनेक्शन नहीं है", "Wi-Fi या मोबाइल डेटा देखें। कनेक्शन अपने आप जुड़ जाएगा।"],
+      "mobile_no_internet": ["मोबाइल डेटा में इंटरनेट नहीं", "डेटा चालू है, पर इंटरनेट नहीं। बैलेंस या सिग्नल देखें।"],
+      "wifi_no_internet": ["Wi-Fi में इंटरनेट नहीं", "Wi-Fi जुड़ा है, पर इंटरनेट नहीं। राउटर या मोबाइल डेटा देखें।"],
+      "vpn_no_internet": ["VPN में इंटरनेट नहीं", "VPN जुड़ा है, पर इंटरनेट नहीं। VPN बंद करके देखें।"],
+      "app_blocked": ["इस ऐप का डेटा बंद है", "सेटिंग में डेटा चालू करें या Wi-Fi से जुड़ें।"],
+      "wrong_clock": ["तारीख और समय देखें", "फ़ोन का समय गलत लगता है। सेटिंग में ऑटोमैटिक करें।"],
+      "server_unreachable": ["सर्वर से संपर्क नहीं हो रहा", "आपका इंटरनेट चल रहा है। कुछ मिनट बाद फिर कोशिश करें।"],
+      "captive_portal": ["Wi-Fi में साइन इन करें", "ब्राउज़र से साइन इन करें या मोबाइल डेटा इस्तेमाल करें।"],
+      "slow": ["धीमा कनेक्शन", "कुछ चीज़ें लोड होने में ज़्यादा समय लग सकता है।"],
+      "back_online": ["फिर से ऑनलाइन", "आपका कनेक्शन वापस आ गया है।"],
+      "retry": "फिर कोशिश",
+      "settings": "सेटिंग",
+      "checking": "जाँच हो रही है…",
+      "dismiss": "बंद करें"
+    },
+    "ar": {
+      "offline": ["لا يوجد اتصال بالإنترنت", "تحقق من Wi-Fi أو بيانات الجوال. سنعيد الاتصال تلقائيًا."],
+      "mobile_no_internet": ["بيانات الجوال بلا إنترنت", "متصل، لكن بلا إنترنت. تحقق من الرصيد أو الإشارة."],
+      "wifi_no_internet": ["شبكة Wi-Fi بلا إنترنت", "متصل، لكن بلا إنترنت. تحقق من الراوتر أو استخدم بيانات الجوال."],
+      "vpn_no_internet": ["اتصال VPN بلا إنترنت", "متصل، لكن بلا إنترنت. تحقق من VPN أو أوقفه."],
+      "app_blocked": ["البيانات متوقفة لهذا التطبيق", "اسمح له باستخدام البيانات من الإعدادات، أو اتصل بشبكة Wi-Fi."],
+      "wrong_clock": ["تحقق من التاريخ والوقت", "يبدو أن الوقت غير صحيح. اضبطه تلقائيًا من الإعدادات."],
+      "server_unreachable": ["تعذر الوصول إلى الخادم", "الإنترنت لديك يعمل. حاول مرة أخرى بعد بضع دقائق."],
+      "captive_portal": ["يلزم تسجيل الدخول إلى Wi-Fi", "سجّل الدخول من المتصفح، أو استخدم بيانات الجوال."],
+      "slow": ["الاتصال بطيء", "قد يستغرق تحميل بعض المحتوى وقتًا أطول."],
+      "back_online": ["عاد الاتصال", "تمت استعادة اتصالك بالإنترنت."],
+      "retry": "أعد المحاولة",
+      "settings": "الإعدادات",
+      "checking": "جارٍ التحقق…",
+      "dismiss": "إغلاق"
+    },
+    "es": {
+      "offline": ["Sin conexión a internet", "Revisa el Wi-Fi o tus datos. Te reconectaremos."],
+      "mobile_no_internet": ["Datos sin internet", "Conectado, sin internet. Revisa tu saldo o la señal."],
+      "wifi_no_internet": ["Wi-Fi sin internet", "Conectado, sin internet. Revisa el router o usa tus datos."],
+      "vpn_no_internet": ["VPN sin internet", "Conectado, sin internet. Revisa la VPN o apágala."],
+      "app_blocked": ["La app no tiene datos", "Actívalos en Ajustes o conéctate a una red Wi-Fi."],
+      "wrong_clock": ["Revisa la fecha y la hora", "La hora parece incorrecta. Ponla en automático en Ajustes."],
+      "server_unreachable": ["El servidor no responde", "Tu internet funciona. Inténtalo en unos minutos."],
+      "captive_portal": ["Inicia sesión en el Wi-Fi", "Hazlo desde el navegador o usa los datos móviles."],
+      "slow": ["Conexión lenta", "Parte del contenido puede tardar más en cargar."],
+      "back_online": ["De nuevo en línea", "Se ha restablecido tu conexión."],
+      "retry": "Reintentar",
+      "settings": "Ajustes",
+      "checking": "Comprobando…",
+      "dismiss": "Cerrar"
     }
   }
 }

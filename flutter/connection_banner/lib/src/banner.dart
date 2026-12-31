@@ -142,6 +142,20 @@ bool _lessMotion(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context) ||
     View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
 
+/// By the first letter, for Arabic words in an app laid out left to right and
+/// the other way round. Else the words come in the wrong order.
+TextDirection _directionOf(String text) {
+  final int? letter = RegExp(
+    r'[A-Za-z\u0080-\uffff]',
+  ).firstMatch(text)?[0]?.codeUnitAt(0);
+  // Hebrew, Arabic and their relatives.
+  return letter != null &&
+          (letter >= 0x590 && letter <= 0x8ff ||
+              letter >= 0xfb1d && letter <= 0xfeff)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+}
+
 /// Sits above the app's Navigator, so nothing in it may need an Overlay.
 class _Banner extends StatelessWidget {
   const _Banner({
@@ -221,6 +235,7 @@ class _Banner extends StatelessWidget {
                       children: [
                         Text(
                           text.title,
+                          textDirection: _directionOf(text.title),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: titleStyle,
@@ -233,6 +248,7 @@ class _Banner extends StatelessWidget {
                               opacity: checking ? 0 : 1,
                               child: Text(
                                 text.message,
+                                textDirection: _directionOf(text.message),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: messageStyle,
@@ -241,6 +257,9 @@ class _Banner extends StatelessWidget {
                             if (checking)
                               Text(
                                 style.checkingOf(language),
+                                textDirection: _directionOf(
+                                  style.checkingOf(language),
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: messageStyle,

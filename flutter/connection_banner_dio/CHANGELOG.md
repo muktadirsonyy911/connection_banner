@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+No changes. Released together with `connection_banner` 1.1.0.
+
 ## 1.0.0
 
 The first stable version. No changes. Needs `connection_banner` 1.0.0.
