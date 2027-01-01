@@ -42,6 +42,12 @@ internal interface Platform {
     /** A HEAD request on a new connection, without following redirects. */
     fun head(url: String, timeoutMs: Long, callback: (ProbeAnswer) -> Unit)
 
+    /**
+     * Looks for a Wi-Fi sign-in page that blocks https, after [urls] got no answer. An answer may
+     * never come.
+     */
+    fun findSignInPage(urls: List<String>, timeoutMs: Long, callback: (found: Boolean) -> Unit)
+
     /** Reports the phone's network, now and each time it changes. */
     fun startNetworkUpdates(onChange: (NetworkType) -> Unit)
 

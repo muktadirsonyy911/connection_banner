@@ -1,5 +1,5 @@
 {
-  "about": "How the connection banner must behave. Every engine (Kotlin, Dart) runs all of these. 'server' and 'internet' say how a check is answered from then on: {status, ms}, {fail: 'none' | 'tls' | 'date' (a certificate out of its dates), ms} or {hang: true}. 'network' is what the phone reports: false (none), 'wifi', 'mobile', 'vpn', 'app_blocked' (this app may not use the network), or true (a network of unknown kind, as before the first report). 'internet' answers for both internet checks, unless 'secondInternet' is given for the second. The random part of a delay is left out. Steps run in order; 'wait' moves the clock. 'checks' counts requests to the server so far.",
+  "about": "How the connection banner must behave. Every engine (Kotlin, Dart) runs all of these. 'server' and 'internet' say how a check is answered from then on: {status, ms}, {fail: 'none' | 'tls' | 'date' (a certificate out of its dates), ms} or {hang: true}. 'network' is what the phone reports: false (none), 'wifi', 'mobile', 'vpn', 'app_blocked' (this app may not use the network), or true (a network of unknown kind, as before the first report). 'internet' answers for both internet checks, unless 'secondInternet' is given for the second. The random part of a delay is left out. 'signInPage' says whether the phone finds a sign-in page that blocks https: {found, ms} or {hang: true}. Steps run in order; 'wait' moves the clock. 'checks' counts requests to the server so far.",
   "scenarios": [
     {
       "name": "healthy connection shows nothing",
@@ -569,6 +569,87 @@
         {"network": false},
         {"wait": 500},
         {"expect": {"status": "disconnected", "banner": "offline"}}
+      ]
+    },
+    {
+      "name": "a sign-in page that blocks https",
+      "signInPage": {"found": true, "ms": 50},
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}},
+        {"server": {"status": 200, "ms": 100}, "internet": {"status": 204, "ms": 100}, "signInPage": {"found": false, "ms": 50}},
+        {"wait": 6000},
+        {"expect": {"status": "connected", "banner": "back_online", "reconnects": 1}}
+      ]
+    },
+    {
+      "name": "no sign-in page on Wi-Fi without internet",
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "wifi_no_internet"}}
+      ]
+    },
+    {
+      "name": "the look for a sign-in page gets stuck",
+      "signInPage": {"hang": true},
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 15000},
+        {"expect": {"status": "disconnected", "banner": "wifi_no_internet"}}
+      ]
+    },
+    {
+      "name": "the look for a sign-in page is turned off",
+      "config": {"signInPageCheck": false},
+      "signInPage": {"found": true, "ms": 50},
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "wifi_no_internet"}}
+      ]
+    },
+    {
+      "name": "no look for a Wi-Fi sign-in on mobile data",
+      "signInPage": {"found": true, "ms": 50},
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "mobile"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "mobile_no_internet"}}
+      ]
+    },
+    {
+      "name": "no look for a Wi-Fi sign-in on a VPN",
+      "signInPage": {"found": true, "ms": 50},
+      "server": {"fail": "none", "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "steps": [
+        {"network": "vpn"},
+        {"wait": 1000},
+        {"expect": {"status": "disconnected", "banner": "vpn_no_internet"}}
+      ]
+    },
+    {
+      "name": "a sign-in page answers for a server without https and blocks the rest",
+      "config": {"serverUrl": "http://api.example.com"},
+      "server": {"status": 302, "ms": 100},
+      "internet": {"fail": "none", "ms": 100},
+      "signInPage": {"found": true, "ms": 50},
+      "steps": [
+        {"network": "wifi"},
+        {"wait": 1000},
+        {"expect": {"status": "captive_portal", "banner": "captive_portal"}}
       ]
     }
   ]

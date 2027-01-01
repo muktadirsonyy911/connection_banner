@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+No changes. Released together with `connection_banner` 1.2.0.
+
 ## 1.1.0
 
 No changes. Released together with `connection_banner` 1.1.0.

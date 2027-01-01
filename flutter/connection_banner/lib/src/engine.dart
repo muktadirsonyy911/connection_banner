@@ -41,6 +41,14 @@ abstract interface class EnginePlatform {
   void Function() schedule(Duration delay, void Function() action);
 
   void head(String url, Duration timeout, void Function(ProbeAnswer) callback);
+
+  /// Looks for a Wi-Fi sign-in page that blocks https, after [urls] got no
+  /// answer. An answer may never come.
+  void findSignInPage(
+    Set<String> urls,
+    Duration timeout,
+    void Function(bool found) callback,
+  );
 }
 
 typedef _Probe = ({ConnectionStatus status, int latencyMs, bool wrongClock});
@@ -449,11 +457,19 @@ class ConnectionEngine {
           (a) => a.status != null || a.failure == ProbeFailure.interceptedTls,
         )) {
           finish(ConnectionStatus.captivePortal);
-        } else {
-          finish(
-            ConnectionStatus.disconnected,
-            wrongClock: answers.any((a) => a.failure == ProbeFailure.wrongDate),
+        } else if (answers.any((a) => a.failure == ProbeFailure.wrongDate)) {
+          finish(ConnectionStatus.disconnected, wrongClock: true);
+        } else if (_network == NetworkType.wifi && _config.signInPageCheck) {
+          _findSignInPage(
+            urls,
+            (found) => finish(
+              found
+                  ? ConnectionStatus.captivePortal
+                  : ConnectionStatus.disconnected,
+            ),
           );
+        } else {
+          finish(ConnectionStatus.disconnected);
         }
       });
     }
@@ -461,21 +477,41 @@ class ConnectionEngine {
 
   /// With a limit on the whole request: a stuck one must not stop the checks
   /// for good.
-  void _head(String url, void Function(ProbeAnswer) callback) {
+  void _head(String url, void Function(ProbeAnswer) callback) =>
+      _withLimit<ProbeAnswer>(
+        _config.probeTimeout * 2,
+        (status: null, failure: ProbeFailure.none),
+        callback,
+        (answer) => _platform.head(url, _config.probeTimeout, answer),
+      );
+
+  void _findSignInPage(Set<String> urls, void Function(bool) callback) =>
+      _withLimit<bool>(
+        _config.probeTimeout,
+        false,
+        callback,
+        (answer) =>
+            _platform.findSignInPage(urls, _config.probeTimeout, answer),
+      );
+
+  /// Passes on the first answer, or [otherwise] if none came within [limit].
+  void _withLimit<T>(
+    Duration limit,
+    T otherwise,
+    void Function(T) callback,
+    void Function(void Function(T)) ask,
+  ) {
     bool answered = false;
     void Function()? cancelLimit;
-    void answer(ProbeAnswer value) {
+    void answer(T value) {
       if (answered) return;
       answered = true;
       cancelLimit?.call();
       callback(value);
     }
 
-    cancelLimit = _platform.schedule(
-      _config.probeTimeout * 2,
-      () => answer((status: null, failure: ProbeFailure.none)),
-    );
-    _platform.head(url, _config.probeTimeout, answer);
+    cancelLimit = _platform.schedule(limit, () => answer(otherwise));
+    ask(answer);
   }
 
   /// `https://host:port` of [url], or null if it isn't an http(s) address.

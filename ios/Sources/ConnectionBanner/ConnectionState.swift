@@ -111,6 +111,10 @@ public struct ConnectionOptions: Sendable {
     /// Asked together with `internetCheckURL`, for networks where one of the two is blocked. Must
     /// answer 204 too. Nil asks only the first.
     public var secondCheckURL: String? = "https://cp.cloudflare.com/generate_204"
+    /// Some hotspots block https until the user signs in, which looks like "no internet". When the
+    /// https checks get no answer on Wi-Fi, this asks the same addresses over plain http. That
+    /// request is not encrypted; it carries nothing about the app or the user.
+    public var signInPageCheck = true
     public var probeTimeout = 6.0
     public var connectedInterval = 45.0
     public var slowInterval = 20.0
@@ -135,6 +139,7 @@ public struct ConnectionOptions: Sendable {
         let config = ConnectionCore.ConnectionConfig(serverUrl: serverURL)
         config.internetCheckUrl = internetCheckURL
         config.secondCheckUrl = secondCheckURL
+        config.signInPageCheck = signInPageCheck
         config.probeTimeoutMs = ms(probeTimeout)
         config.connectedIntervalMs = ms(connectedInterval)
         config.slowIntervalMs = ms(slowInterval)

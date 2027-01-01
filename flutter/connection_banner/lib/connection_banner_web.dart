@@ -79,6 +79,14 @@ class _BrowserPlatform implements EnginePlatform {
     void Function(ProbeAnswer) callback,
   ) => unawaited(_head(url, timeout).then(callback));
 
+  /// A page on https may not ask over plain http.
+  @override
+  void findSignInPage(
+    Set<String> urls,
+    Duration timeout,
+    void Function(bool found) callback,
+  ) => callback(false);
+
   /// "no-cors" reaches any server, but the browser hides the status. So any
   /// answer counts as the right one, and a sign-in page can't be told from no
   /// internet.

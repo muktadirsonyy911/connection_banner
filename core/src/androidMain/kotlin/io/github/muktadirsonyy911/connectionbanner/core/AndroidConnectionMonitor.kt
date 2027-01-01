@@ -68,6 +68,20 @@ internal class AndroidPlatform(private val app: Application) : Platform {
         }
     }
 
+    /** Android looks for sign-in pages itself: no request of our own over plain http. */
+    override fun findSignInPage(
+        urls: List<String>,
+        timeoutMs: Long,
+        callback: (found: Boolean) -> Unit,
+    ) = callback(
+        try {
+            connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true
+        } catch (_: RuntimeException) {
+            false
+        },
+    )
+
     override fun startNetworkUpdates(onChange: (NetworkType) -> Unit) {
         val callback = object : ConnectivityManager.NetworkCallback() {
             private var type = NetworkType.NONE

@@ -36,6 +36,7 @@ class ScenarioTest {
             when (key) {
                 "serverUrl" -> config.serverUrl = value.jsonPrimitive.contentOrNull
                 "showSlowBanner" -> config.showSlowBanner = value.jsonPrimitive.boolean
+                "signInPageCheck" -> config.signInPageCheck = value.jsonPrimitive.boolean
                 "hiddenBanners" -> config.hiddenBanners =
                     value.jsonArray.map { BannerType.of(it.jsonPrimitive.content)!! }.toSet()
                 else -> error("Unknown config $key")
@@ -50,7 +51,7 @@ class ScenarioTest {
             phone.setWorld(step)
             step.forEach { (key, value) ->
                 when (key) {
-                    "server", "internet", "secondInternet" -> Unit
+                    "server", "internet", "secondInternet", "signInPage" -> Unit
                     "wait" -> phone.advance(value.jsonPrimitive.long)
                     "network" -> phone.onNetwork(
                         when (value.jsonPrimitive.content) {
@@ -132,12 +133,15 @@ class ScenarioTest {
                 "serverUrl" to "https://a.com",
                 "slowAfterMs" to 1500,
                 "showSlowBanner" to false,
+                "signInPageCheck" to false,
                 "hiddenBanners" to listOf("back_online", "from_a_newer_version"),
             ),
         )
         assertEquals("https://a.com", config.serverUrl)
         assertEquals(1500, config.slowAfterMs)
         assertEquals(false, config.showSlowBanner)
+        assertEquals(false, config.signInPageCheck)
+        assertEquals(true, ConnectionConfig.fromMap(emptyMap()).signInPageCheck)
         assertEquals(setOf(BannerType.BACK_ONLINE), config.hiddenBanners)
         assertEquals(45_000, config.connectedIntervalMs)
         assertEquals(
@@ -185,6 +189,7 @@ private class FakePlatform : Platform {
     private var internet = Json.parseToJsonElement("""{"status":204,"ms":100}""").jsonObject
 
     private var secondInternet: JsonObject? = null
+    private var signInPage = Json.parseToJsonElement("""{"found":false,"ms":50}""").jsonObject
 
     var serverChecks = 0
     lateinit var onNetwork: (NetworkType) -> Unit
@@ -194,6 +199,7 @@ private class FakePlatform : Platform {
         step["server"]?.let { server = it.jsonObject }
         step["internet"]?.let { internet = it.jsonObject }
         step["secondInternet"]?.let { secondInternet = it.jsonObject }
+        step["signInPage"]?.let { signInPage = it.jsonObject }
     }
 
     fun advance(ms: Long) {
@@ -236,6 +242,16 @@ private class FakePlatform : Platform {
             else -> ProbeAnswer.None
         }
         schedule(world.getValue("ms").jsonPrimitive.long) { callback(answer) }
+    }
+
+    override fun findSignInPage(
+        urls: List<String>,
+        timeoutMs: Long,
+        callback: (found: Boolean) -> Unit,
+    ) {
+        if ("hang" in signInPage) return
+        val found = signInPage.getValue("found").jsonPrimitive.boolean
+        schedule(signInPage.getValue("ms").jsonPrimitive.long) { callback(found) }
     }
 
     override fun startNetworkUpdates(onChange: (NetworkType) -> Unit) {

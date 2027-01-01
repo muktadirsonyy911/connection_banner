@@ -121,6 +121,7 @@ void main() {
       hiddenBanners: {BannerKind.backOnline},
     );
     expect(config.toMap()['hiddenBanners'], ['back_online']);
+    expect(config.toMap()['signInPageCheck'], isTrue);
   });
 
   test("the app's own offline look serves Wi-Fi and mobile data too", () {

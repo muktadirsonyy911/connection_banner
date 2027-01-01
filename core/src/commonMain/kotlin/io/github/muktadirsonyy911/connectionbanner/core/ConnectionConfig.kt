@@ -19,6 +19,14 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
      */
     public var secondCheckUrl: String? = "https://cp.cloudflare.com/generate_204"
 
+    /**
+     * Some hotspots block https until the user signs in, which looks like "no internet". When the
+     * https checks get no answer on Wi-Fi, this finds such a sign-in page: on Android by asking the
+     * system, on iOS with the same addresses over plain http. That request is not encrypted; it
+     * carries nothing about the app or the user.
+     */
+    public var signInPageCheck: Boolean = true
+
     /** How long one step of a check (connect, or read) may take. */
     public var probeTimeoutMs: Long = 6_000
 
@@ -55,6 +63,7 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
         return ConnectionConfig(serverUrl).apply {
             internetCheckUrl = from.internetCheckUrl
             secondCheckUrl = from.secondCheckUrl
+            signInPageCheck = from.signInPageCheck
             probeTimeoutMs = from.probeTimeoutMs
             connectedIntervalMs = from.connectedIntervalMs
             slowIntervalMs = from.slowIntervalMs
@@ -80,6 +89,7 @@ public class ConnectionConfig @JvmOverloads constructor(public var serverUrl: St
                 fun ms(key: String, default: Long) = (map[key] as? Number)?.toLong() ?: default
                 internetCheckUrl = map["internetCheckUrl"] as? String ?: internetCheckUrl
                 if ("secondCheckUrl" in map) secondCheckUrl = map["secondCheckUrl"] as? String
+                signInPageCheck = map["signInPageCheck"] as? Boolean ?: signInPageCheck
                 probeTimeoutMs = ms("probeTimeoutMs", probeTimeoutMs)
                 connectedIntervalMs = ms("connectedIntervalMs", connectedIntervalMs)
                 slowIntervalMs = ms("slowIntervalMs", slowIntervalMs)

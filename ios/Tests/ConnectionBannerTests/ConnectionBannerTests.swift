@@ -23,12 +23,23 @@ final class ConnectionBannerTests: XCTestCase {
         var options = ConnectionOptions()
         options.slowAfter = 1.5
         options.showSlowBanner = false
+        options.signInPageCheck = false
         options.hiddenBanners = [.backOnline, .wrongClock]
         let config = options.core(serverURL: "https://api.example.com")
         XCTAssertEqual(config.serverUrl, "https://api.example.com")
         XCTAssertEqual(config.slowAfterMs, 1500)
         XCTAssertFalse(config.showSlowBanner)
+        XCTAssertFalse(config.signInPageCheck)
         XCTAssertEqual(config.hiddenBanners, [.backOnline, .wrongClock])
+    }
+
+    /// Flutter and React Native send a Bool as an NSNumber.
+    func testABoolFromTheBridgesReachesTheCore() {
+        let off: [String: Any] = ["signInPageCheck": NSNumber(value: false), "showSlowBanner": false]
+        let config = ConnectionCore.ConnectionConfig.companion.fromMap(map: off)
+        XCTAssertFalse(config.signInPageCheck)
+        XCTAssertFalse(config.showSlowBanner)
+        XCTAssertTrue(ConnectionCore.ConnectionConfig.companion.fromMap(map: [:]).signInPageCheck)
     }
 
     func testDefaultsMatchTheCore() {
@@ -36,6 +47,7 @@ final class ConnectionBannerTests: XCTestCase {
         let core = ConnectionCore.ConnectionConfig(serverUrl: nil)
         XCTAssertEqual(ours.internetCheckUrl, core.internetCheckUrl)
         XCTAssertEqual(ours.secondCheckUrl, core.secondCheckUrl)
+        XCTAssertEqual(ours.signInPageCheck, core.signInPageCheck)
         XCTAssertEqual(ours.probeTimeoutMs, core.probeTimeoutMs)
         XCTAssertEqual(ours.connectedIntervalMs, core.connectedIntervalMs)
         XCTAssertEqual(ours.slowIntervalMs, core.slowIntervalMs)

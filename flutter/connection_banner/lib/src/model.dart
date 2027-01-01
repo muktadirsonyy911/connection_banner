@@ -142,6 +142,7 @@ class ConnectionConfig {
     this.serverUrl,
     this.internetCheckUrl = 'https://www.gstatic.com/generate_204',
     this.secondCheckUrl = 'https://cp.cloudflare.com/generate_204',
+    this.signInPageCheck = true,
     this.probeTimeout = const Duration(seconds: 6),
     this.connectedInterval = const Duration(seconds: 45),
     this.slowInterval = const Duration(seconds: 20),
@@ -163,6 +164,13 @@ class ConnectionConfig {
   /// Asked together with [internetCheckUrl], for networks where one of the two
   /// is blocked. Must answer 204 too. Null asks only the first.
   final String? secondCheckUrl;
+
+  /// Some hotspots block https until the user signs in, which looks like "no
+  /// internet". When the https checks get no answer on Wi-Fi, this finds such a
+  /// sign-in page: on Android by asking the system, on iOS with the same
+  /// addresses over plain http. That request is not encrypted; it carries
+  /// nothing about the app or the user. No effect on the web.
+  final bool signInPageCheck;
 
   /// How long one step of a check (connect, or read) may take.
   final Duration probeTimeout;
@@ -197,6 +205,7 @@ class ConnectionConfig {
     'serverUrl': serverUrl,
     'internetCheckUrl': internetCheckUrl,
     'secondCheckUrl': secondCheckUrl,
+    'signInPageCheck': signInPageCheck,
     'probeTimeoutMs': probeTimeout.inMilliseconds,
     'connectedIntervalMs': connectedInterval.inMilliseconds,
     'slowIntervalMs': slowInterval.inMilliseconds,

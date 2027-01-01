@@ -60,6 +60,13 @@ export interface ConnectionConfig {
    * answer 204 too. Null asks only the first.
    */
   secondCheckUrl?: string | null;
+  /**
+   * Some hotspots block https until the user signs in, which looks like "no internet". When the
+   * https checks get no answer on Wi-Fi, this finds such a sign-in page: on Android by asking the
+   * system, on iOS with the same addresses over plain http. That request is not encrypted; it
+   * carries nothing about the app or the user. On by default.
+   */
+  signInPageCheck?: boolean;
   /** How long one step of a check (connect, or read) may take. */
   probeTimeoutMs?: number;
   connectedIntervalMs?: number;

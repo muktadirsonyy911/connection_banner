@@ -357,10 +357,14 @@ internal class ConnectionEngine(
                 working > 0 -> finish(ConnectionStatus.DISCONNECTED)
                 answers.any { it is ProbeAnswer.Status || it == ProbeAnswer.InterceptedTls } ->
                     finish(ConnectionStatus.CAPTIVE_PORTAL)
-                else -> finish(
-                    ConnectionStatus.DISCONNECTED,
-                    wrongClock = ProbeAnswer.WrongDate in answers,
-                )
+                ProbeAnswer.WrongDate in answers ->
+                    finish(ConnectionStatus.DISCONNECTED, wrongClock = true)
+                network == NetworkType.WIFI && config.signInPageCheck -> findSignInPage(urls) {
+                    finish(
+                        if (it) ConnectionStatus.CAPTIVE_PORTAL else ConnectionStatus.DISCONNECTED,
+                    )
+                }
+                else -> finish(ConnectionStatus.DISCONNECTED)
             }
         }
     }
@@ -369,17 +373,33 @@ internal class ConnectionEngine(
      * [Platform.head] with a limit on the whole request: a stuck DNS lookup must not stop the
      * checks for good.
      */
-    private fun head(url: String, callback: (ProbeAnswer) -> Unit) {
+    private fun head(url: String, callback: (ProbeAnswer) -> Unit) =
+        withLimit<ProbeAnswer>(config.probeTimeoutMs * 2, ProbeAnswer.None, callback) {
+            platform.head(url, config.probeTimeoutMs, it)
+        }
+
+    private fun findSignInPage(urls: List<String>, callback: (Boolean) -> Unit) =
+        withLimit(config.probeTimeoutMs, false, callback) {
+            platform.findSignInPage(urls, config.probeTimeoutMs, it)
+        }
+
+    /** Passes on the first answer, or [otherwise] if none came within [limitMs]. */
+    private fun <T> withLimit(
+        limitMs: Long,
+        otherwise: T,
+        callback: (T) -> Unit,
+        ask: ((T) -> Unit) -> Unit,
+    ) {
         var answered = false
         var cancelLimit: (() -> Unit)? = null
-        fun answer(answer: ProbeAnswer) {
+        fun answer(answer: T) {
             if (answered || stopped) return
             answered = true
             cancelLimit?.invoke()
             callback(answer)
         }
-        cancelLimit = platform.schedule(config.probeTimeoutMs * 2) { answer(ProbeAnswer.None) }
-        platform.head(url, config.probeTimeoutMs, ::answer)
+        cancelLimit = platform.schedule(limitMs) { answer(otherwise) }
+        ask(::answer)
     }
 
     internal companion object {

@@ -52,6 +52,12 @@ from "no internet". The phone's own network events and your API calls make it re
 Give it an `https` address: without it, a Wi-Fi sign-in page can pass for your server. An error page
 counts as an answer, except 502, 503 and 504: those come from a gateway whose server is down.
 
+Some hotspots block `https` until the user signs in, which looks like "no internet". So if the `https`
+checks get no answer on Wi-Fi, the package asks Android whether it found a sign-in page. On an iPhone it asks the same two
+addresses once more over plain `http`. That request is not encrypted, and carries nothing about your app or
+its user. It needs no change in `Info.plist`. To turn this off, set `signInPageCheck` to false in
+`ConnectionConfig` (`ConnectionOptions` in Swift). (From version 1.2.0.)
+
 ## What it needs
 
 | | At least | Tried with |

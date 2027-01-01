@@ -100,6 +100,12 @@ internal class IosPlatform : Platform {
         session.finishTasksAndInvalidate()
     }
 
+    override fun findSignInPage(
+        urls: List<String>,
+        timeoutMs: Long,
+        callback: (found: Boolean) -> Unit,
+    ) = findSignInPageOverHttp(urls, timeoutMs, callback)
+
     override fun startNetworkUpdates(onChange: (NetworkType) -> Unit) {
         var last: NetworkType? = null
         val monitor = nw_path_monitor_create()

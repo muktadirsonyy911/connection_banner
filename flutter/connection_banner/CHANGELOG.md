@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+New: the banner asks for a Wi-Fi sign-in on hotspots that block `https` until the user signs in. Before, it
+said "Wi-Fi has no internet" there. Android is asked whether it found a sign-in page; on an iPhone the
+two internet checks are repeated over plain `http`, only on Wi-Fi and only when `https` got no answer. That
+request is not encrypted, and carries nothing about the app or its user. `ConnectionConfig(signInPageCheck: false)`
+turns it off. Nothing changes on the web.
+
 ## 1.1.0
 
 New: Hindi, Arabic and Spanish, next to English and Bangla. They follow the language of the app, so

@@ -323,6 +323,14 @@ __attribute__((swift_name("ConnectionConfig")))
 /** Whether a slow connection shows a banner. */
 @property BOOL showSlowBanner __attribute__((swift_name("showSlowBanner")));
 
+/**
+ * Some hotspots block https until the user signs in, which looks like "no internet". When the
+ * https checks get no answer on Wi-Fi, this finds such a sign-in page: on Android by asking the
+ * system, on iOS with the same addresses over plain http. That request is not encrypted; it
+ * carries nothing about the app or the user.
+ */
+@property BOOL signInPageCheck __attribute__((swift_name("signInPageCheck")));
+
 /** A check slower than [slowAfterMs] means "slow"; one within [recoverWithinMs] ends it. */
 @property int64_t slowAfterMs __attribute__((swift_name("slowAfterMs")));
 @property int64_t slowIntervalMs __attribute__((swift_name("slowIntervalMs")));

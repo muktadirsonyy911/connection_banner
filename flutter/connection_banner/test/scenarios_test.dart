@@ -35,6 +35,7 @@ void _run(Map<String, Object?> scenario) {
           ? config['serverUrl'] as String?
           : 'https://api.example.com/v1/',
       showSlowBanner: config['showSlowBanner'] as bool? ?? true,
+      signInPageCheck: config['signInPageCheck'] as bool? ?? true,
       hiddenBanners: {
         for (final name in config['hiddenBanners'] as List<Object?>? ?? [])
           BannerKind.values.firstWhere((kind) => kind.wireName == name),
@@ -51,7 +52,7 @@ void _run(Map<String, Object?> scenario) {
     phone.setWorld(step);
     step.forEach((key, value) {
       switch (key) {
-        case 'server' || 'internet' || 'secondInternet':
+        case 'server' || 'internet' || 'secondInternet' || 'signInPage':
           break;
         case 'wait':
           phone.advance(value! as int);
@@ -109,6 +110,7 @@ class _FakePlatform implements EnginePlatform {
   Map<String, Object?> _server = const {'status': 200, 'ms': 100};
   Map<String, Object?> _internet = const {'status': 204, 'ms': 100};
   Map<String, Object?>? _secondInternet;
+  Map<String, Object?> _signInPage = const {'found': false, 'ms': 50};
   int serverChecks = 0;
 
   void setWorld(Map<String, Object?> step) {
@@ -116,6 +118,7 @@ class _FakePlatform implements EnginePlatform {
     _internet = step['internet'] as Map<String, Object?>? ?? _internet;
     _secondInternet =
         step['secondInternet'] as Map<String, Object?>? ?? _secondInternet;
+    _signInPage = step['signInPage'] as Map<String, Object?>? ?? _signInPage;
   }
 
   void advance(int ms) {
@@ -144,6 +147,20 @@ class _FakePlatform implements EnginePlatform {
     final _Task task = _Task(_now + delay.inMilliseconds, action);
     _tasks.add(task);
     return () => _tasks.remove(task);
+  }
+
+  @override
+  void findSignInPage(
+    Set<String> urls,
+    Duration timeout,
+    void Function(bool found) callback,
+  ) {
+    if (_signInPage.containsKey('hang')) return;
+    final bool found = _signInPage['found']! as bool;
+    schedule(
+      Duration(milliseconds: _signInPage['ms']! as int),
+      () => callback(found),
+    );
   }
 
   @override
