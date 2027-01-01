@@ -57,9 +57,9 @@ Android 7 (API 24), iOS 15, Flutter 3.35, React Native 0.80 (New Architecture), 
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:1.1.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.1.0")  // ঐচ্ছিক
-implementation("io.github.muktadirsonyy911:connection-banner-compose:1.1.0") // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner:1.2.0")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.2.0")  // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner-compose:1.2.0") // ঐচ্ছিক
 ```
 
 `Application.onCreate`-এ এক লাইন লিখলেই সব activity-তে ব্যানার আসবে। Kotlin আর Java-তে প্রায় একই:
@@ -82,7 +82,7 @@ Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner
 [Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner)-এও আছে। CocoaPods হলে:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.1.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.2.0'
 ```
 
 ```swift
