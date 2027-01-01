@@ -16,7 +16,7 @@ Install it, then add one line with the address of your own server:
 | Platform | Install | The line |
 |---|---|---|
 | [Android](#android) | `io.github.muktadirsonyy911:connection-banner` | `ConnectionBanner.install(this, "https://api.example.com")` |
-| [iOS](#ios) | Swift Package Manager, this repository | `.connectionBanner(serverURL: "https://api.example.com")` |
+| [iOS](#ios) | Swift Package Manager, this repository ([Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner)) | `.connectionBanner(serverURL: "https://api.example.com")` |
 | [Flutter](#flutter) | `flutter pub add connection_banner` | `builder: ConnectionBanner.init(serverUrl: 'https://api.example.com')` |
 | [React Native](#react-native) | `npm install react-native-connection-banner` | `<ConnectionBannerProvider serverUrl="https://api.example.com">` |
 
@@ -96,7 +96,8 @@ To draw the banner with Compose, start with `ConnectionBanner.startMonitor(...)`
 
 ## iOS
 
-Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banner`. iOS 15 and later. With CocoaPods:
+Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banner`. iOS 15 and later. It is
+on the [Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner) too. With CocoaPods:
 
 ```ruby
 pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.1.0'

@@ -16,7 +16,7 @@ Install করুন, তারপর নিজের সার্ভারে�
 | Platform | Install | যে লাইন লিখবেন |
 |---|---|---|
 | [Android](#android) | `io.github.muktadirsonyy911:connection-banner` | `ConnectionBanner.install(this, "https://api.example.com")` |
-| [iOS](#ios) | Swift Package Manager, এই repository | `.connectionBanner(serverURL: "https://api.example.com")` |
+| [iOS](#ios) | Swift Package Manager, এই repository ([Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner)) | `.connectionBanner(serverURL: "https://api.example.com")` |
 | [Flutter](#flutter) | `flutter pub add connection_banner` | `builder: ConnectionBanner.init(serverUrl: 'https://api.example.com')` |
 | [React Native](#react-native) | `npm install react-native-connection-banner` | `<ConnectionBannerProvider serverUrl="https://api.example.com">` |
 
@@ -73,7 +73,8 @@ Compose-এ `rememberConnectionState()` থেকে অবস্থা পা�
 
 ## iOS
 
-Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner` যোগ করুন। iOS 15 থেকে চলে। CocoaPods হলে:
+Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner` যোগ করুন। iOS 15 থেকে চলে।
+[Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner)-এও আছে। CocoaPods হলে:
 
 ```ruby
 pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.1.0'
