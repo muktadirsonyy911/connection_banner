@@ -189,7 +189,8 @@ only watch them. After a reconnect it runs the code you gave to `RetryOnReconnec
   `RetryOnReconnect` inside, don't use that one for a failed payment: its `onRetry` runs without a tap.
 - A payment that timed out may still have gone through: perhaps only the answer was lost. Ask your server
   for its status before you offer "Pay again".
-- Send an idempotency key with each payment, so that your server can ignore a repeat.
+- Send an idempotency key with each payment, so that your server can ignore a repeat. Create it once, save it
+  before the request goes out, and use the same key for every retry: with a new key it is a second payment.
 - Your HTTP client may have retries of its own. Check its settings.
 
 ## Good to know
