@@ -180,6 +180,18 @@ ConnectionBanner.init(
 )
 ```
 
+## Payments and other writes
+
+The package never sends your app's requests again by itself, neither a read nor a write. The add-ons for API calls
+only watch them. After a reconnect it runs the code you gave to `RetryOnReconnect`, and nothing else.
+
+- Give it code that loads a screen, not code that pays, orders or saves. If your screens share an `ErrorView` with
+  `RetryOnReconnect` inside, don't use that one for a failed payment: its `onRetry` runs without a tap.
+- A payment that timed out may still have gone through: perhaps only the answer was lost. Ask your server
+  for its status before you offer "Pay again".
+- Send an idempotency key with each payment, so that your server can ignore a repeat.
+- Your HTTP client may have retries of its own. Check its settings.
+
 ## Good to know
 
 - If the user has turned animations down on the phone, the banner fades in place.

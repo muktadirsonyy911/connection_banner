@@ -17,3 +17,6 @@ The app also needs the banner itself, one line in `MaterialApp`: see
 [connection_banner](https://pub.dev/packages/connection_banner).
 
 Add it only to a Dio that calls your own server: another site being down says nothing about yours.
+
+It only watches: it never changes a call or sends one again. For payments, see
+[Payments and other writes](https://pub.dev/packages/connection_banner#payments-and-other-writes).

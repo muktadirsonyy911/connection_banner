@@ -170,6 +170,18 @@ watchAxios(axiosInstance);
 
 A React Native `Modal` covers the banner.
 
+## Payments and other writes
+
+The package never sends your app's requests again by itself, neither a read nor a write. The add-ons for API calls
+only watch them. After a reconnect it runs the code you gave to `onReconnect` (`OnReconnect`,
+`RetryOnReconnect` or `useOnReconnect`), and nothing else.
+
+- Give it code that loads a screen, not code that pays, orders or saves. Keep a "Pay" button's own retry out of it.
+- A payment that timed out may still have gone through: perhaps only the answer was lost. Ask your server
+  for its status before you offer "Pay again".
+- Send an idempotency key with each payment, so that your server can ignore a repeat.
+- Your HTTP client may have retries of its own. Check its settings.
+
 ## Settings
 
 Times, the slow limits and the check address are in `ConnectionConfig` (`ConnectionOptions` in
