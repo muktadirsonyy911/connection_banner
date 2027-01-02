@@ -1,6 +1,7 @@
 # connection_banner
 
-Tells the user what is wrong with the connection, and loads failed screens again when it is back.
+Tells your users why they are offline: no internet, a captive portal (Wi-Fi sign-in), a slow connection or a
+server that is down. Loads failed screens again when the connection is back.
 Android, iOS and web.
 
 <img src="https://raw.githubusercontent.com/muktadirsonyy911/connection_banner/main/docs/demo.gif" width="720" alt="An iPhone and an Android phone going through the ten banners, one after another">
@@ -202,3 +203,7 @@ only watch them. After a reconnect it runs the code you gave to `RetryOnReconnec
 - On desktop the status stays `connected`.
 
 Android, iOS and React Native: https://github.com/muktadirsonyy911/connection_banner
+
+## Author
+
+Created and maintained by [Muktadir Sony](https://muktadirsony.vercel.app).

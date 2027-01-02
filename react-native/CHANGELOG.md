@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+Documentation only, the code is the same as 1.2.0. The README has a new section on payments and other writes:
+the package never sends a request again, and a retried payment should use the same idempotency key. The
+description and search words on npm are clearer.
+
 ## 1.2.0
 
 New: the banner asks for a Wi-Fi sign-in on hotspots that block `https` until the user signs in. Before, it

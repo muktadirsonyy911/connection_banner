@@ -1,7 +1,13 @@
 name: connection_banner
-description: Tells apart offline, slow, server down and Wi-Fi sign-in, shows a banner for it, and retries failed screens when the app is back online.
+description: "Tells users why they are offline: no internet, captive portal (Wi-Fi sign-in), slow or server down. Shows a banner and reloads failed screens once back online."
 version: 1.2.0
 repository: https://github.com/muktadirsonyy911/connection_banner
+topics:
+  - connectivity
+  - network
+  - offline
+  - banner
+  - captive-portal
 
 screenshots:
   - description: The ten banners, one for each connection problem and one for back online.

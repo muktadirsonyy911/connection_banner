@@ -1,6 +1,6 @@
 # Connection Banner
 
-সংযোগে কী সমস্যা, ব্যবহারকারীকে তা জানায়। সংযোগ ফিরলে যে স্ক্রিন লোড হয়নি, সেটা আবার লোড করে।
+ব্যবহারকারীকে জানায় কেন সে অফলাইন: ইন্টারনেট নেই, Wi-Fi-তে সাইন ইন বাকি (captive portal), সংযোগ ধীর, নাকি সার্ভার বন্ধ। সংযোগ ফিরলে যে স্ক্রিন লোড হয়নি, সেটা আবার লোড করে।
 Android (Kotlin ও Java), iOS, Flutter ও React Native-এর জন্য। [English](README.md)
 
 <img src="docs/demo.gif" width="720" alt="iPhone ও Android ফোনে একে একে দশটি ব্যানার">
@@ -57,9 +57,9 @@ Android 7 (API 24), iOS 15, Flutter 3.35, React Native 0.80 (New Architecture), 
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:1.2.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.2.0")  // ঐচ্ছিক
-implementation("io.github.muktadirsonyy911:connection-banner-compose:1.2.0") // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner:1.2.1")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.2.1")  // ঐচ্ছিক
+implementation("io.github.muktadirsonyy911:connection-banner-compose:1.2.1") // ঐচ্ছিক
 ```
 
 `Application.onCreate`-এ এক লাইন লিখলেই সব activity-তে ব্যানার আসবে। Kotlin আর Java-তে প্রায় একই:
@@ -82,7 +82,7 @@ Swift Package Manager-এ `https://github.com/muktadirsonyy911/connection_banner
 [Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner)-এও আছে। CocoaPods হলে:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.2.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.2.1'
 ```
 
 ```swift
@@ -159,3 +159,7 @@ watchAxios(axiosInstance);
 - কোনো ব্যানার না চাইলে তার নাম `ConnectionConfig`-এর `hiddenBanners`-এ দিন (Swift-এ `ConnectionOptions`)।
 - ফোনে animation কমানো থাকলে ব্যানার পিছলে আসে না।
 - তৈরি লেখা বাংলা, ইংরেজি, হিন্দি, আরবি ও স্প্যানিশে আছে; ফোন বা অ্যাপের ভাষা অনুযায়ী বদলায়।
+
+## নির্মাতা
+
+তৈরি ও রক্ষণাবেক্ষণ করেন [Muktadir Sony](https://muktadirsony.vercel.app)।

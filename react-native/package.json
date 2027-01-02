@@ -1,8 +1,10 @@
 {
   "name": "react-native-connection-banner",
   "version": "1.2.0",
-  "description": "Tells apart offline, slow, server down and Wi-Fi sign-in, shows a banner for it, and retries failed screens when the app is back online.",
+  "description": "Tells users why they are offline: no internet, captive portal (Wi-Fi sign-in), slow or server down. Shows a banner and reloads failed screens once back online.",
   "license": "MIT",
+  "author": "Muktadir Sony (https://muktadirsony.vercel.app)",
+  "homepage": "https://github.com/muktadirsonyy911/connection_banner#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/muktadirsonyy911/connection_banner.git",
@@ -13,7 +15,14 @@
     "offline",
     "network",
     "connectivity",
-    "banner"
+    "banner",
+    "offline-banner",
+    "no-internet",
+    "internet-connection",
+    "captive-portal",
+    "reachability",
+    "android",
+    "ios"
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

@@ -20,3 +20,7 @@ Add it only to a Dio that calls your own server: another site being down says no
 
 It only watches: it never changes a call or sends one again. For payments, see
 [Payments and other writes](https://pub.dev/packages/connection_banner#payments-and-other-writes).
+
+## Author
+
+Created and maintained by [Muktadir Sony](https://muktadirsony.vercel.app).

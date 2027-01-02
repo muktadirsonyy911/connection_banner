@@ -1,6 +1,7 @@
 # Connection Banner
 
-Tells the user what is wrong with the connection, and loads failed screens again when it is back.
+Tells your users why they are offline: no internet, a captive portal (Wi-Fi sign-in), a slow connection or a
+server that is down. Loads failed screens again when the connection is back.
 For Android (Kotlin and Java), iOS, Flutter and React Native. [বাংলা](README.bn.md)
 
 <img src="docs/demo.gif" width="720" alt="An iPhone and an Android phone going through the ten banners, one after another">
@@ -70,9 +71,9 @@ its user. It needs no change in `Info.plist`. To turn this off, set `signInPageC
 ## Android
 
 ```kotlin
-implementation("io.github.muktadirsonyy911:connection-banner:1.2.0")
-implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.2.0")  // optional
-implementation("io.github.muktadirsonyy911:connection-banner-compose:1.2.0") // optional
+implementation("io.github.muktadirsonyy911:connection-banner:1.2.1")
+implementation("io.github.muktadirsonyy911:connection-banner-okhttp:1.2.1")  // optional
+implementation("io.github.muktadirsonyy911:connection-banner-compose:1.2.1") // optional
 ```
 
 One line shows the banner in every activity, with Views or Compose:
@@ -106,7 +107,7 @@ Swift Package Manager: add `https://github.com/muktadirsonyy911/connection_banne
 on the [Swift Package Index](https://swiftpackageindex.com/muktadirsonyy911/connection_banner) too. With CocoaPods:
 
 ```ruby
-pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.2.0'
+pod 'ConnectionBanner', :git => 'https://github.com/muktadirsonyy911/connection_banner.git', :tag => '1.2.1'
 ```
 
 ```swift
@@ -260,3 +261,7 @@ nothing about yours.
 After a change in `core/`, run `scripts/sync-binaries.sh`. To change behaviour, change
 `spec/scenarios.json` first, then the Kotlin and the Dart engine. See also
 [RELEASING.md](RELEASING.md).
+
+## Author
+
+Created and maintained by [Muktadir Sony](https://muktadirsony.vercel.app).
