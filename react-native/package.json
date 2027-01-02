@@ -1,6 +1,6 @@
 {
   "name": "react-native-connection-banner",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Tells users why they are offline: no internet, captive portal (Wi-Fi sign-in), slow or server down. Shows a banner and reloads failed screens once back online.",
   "license": "MIT",
   "author": "Muktadir Sony (https://muktadirsony.vercel.app)",

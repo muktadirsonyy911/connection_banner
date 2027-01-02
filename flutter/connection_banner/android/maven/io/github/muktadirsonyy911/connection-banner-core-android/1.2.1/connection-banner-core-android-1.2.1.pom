@@ -8,10 +8,10 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.muktadirsonyy911</groupId>
   <artifactId>connection-banner-core-android</artifactId>
-  <version>1.2.0</version>
+  <version>1.2.1</version>
   <packaging>aar</packaging>
   <name>Connection Banner core</name>
-  <description>Tells apart offline, slow, server down and Wi-Fi sign-in, and shows a banner for it.</description>
+  <description>Tells users why they are offline: no internet, captive portal (Wi-Fi sign-in), slow or server down. Shows a banner for it.</description>
   <url>https://github.com/muktadirsonyy911/connection_banner</url>
   <licenses>
     <license>
